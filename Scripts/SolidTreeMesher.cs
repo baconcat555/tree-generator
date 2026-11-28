@@ -5,313 +5,161 @@ using System.Threading.Tasks;
 
 public static class SolidTreeMesher
 {
-    // false = (b-a)x(c-a) points OUTWARD (same winding as the original code).
-    // Godot treats CLOCKWISE as front-facing; if the tree looks inside-out
-    // with back-face culling enabled, set this to true.
-    private const bool ClockwiseFrontFaces = false;
+    // Godot treats clockwise triangles as front-facing. If the tree looks inside-out, flip this.
+    private const bool FlipWinding = false;
 
-    private static readonly int[][] CubeCorners =
+    public static ArrayMesh Generate(List<TreeGenerator.BranchSegment> branches, TreeParameters parameters)
     {
-        new[] { 0, 0, 0 },
-        new[] { 1, 0, 0 },
-        new[] { 1, 1, 0 },
-        new[] { 0, 1, 0 },
-        new[] { 0, 0, 1 },
-        new[] { 1, 0, 1 },
-        new[] { 1, 1, 1 },
-        new[] { 0, 1, 1 }
-    };
-
-    // Six tetrahedra sharing the diagonal from cube corner 0 to corner 6.
-    private static readonly int[][] Tetrahedra =
-    {
-        new[] { 0, 5, 1, 6 },
-        new[] { 0, 1, 2, 6 },
-        new[] { 0, 2, 3, 6 },
-        new[] { 0, 3, 7, 6 },
-        new[] { 0, 7, 4, 6 },
-        new[] { 0, 4, 5, 6 }
-    };
-
-    // Local (0..3) vertex pairs of a tetrahedron.
-    private static readonly int[][] TetraEdges =
-    {
-        new[] { 0, 1 },
-        new[] { 0, 2 },
-        new[] { 0, 3 },
-        new[] { 1, 2 },
-        new[] { 1, 3 },
-        new[] { 2, 3 }
-    };
-
-    // [tetrahedron][insideMask] -> flat list of tet-local edge ids, 3 per triangle,
-    // already wound correctly. Bit i of the mask = local vertex i is inside (value < 0).
-    private static readonly int[][][] TetraTables = BuildTetraTables();
-
-    private static int EdgeId(int a, int b)
-    {
-        for (int e = 0; e < TetraEdges.Length; e++)
-        {
-            int p = TetraEdges[e][0];
-            int q = TetraEdges[e][1];
-            if ((p == a && q == b) || (p == b && q == a))
-                return e;
-        }
-        return -1;
-    }
-
-    private static Vector3 CornerPos(int cubeCorner)
-    {
-        int[] c = CubeCorners[cubeCorner];
-        return new Vector3(c[0], c[1], c[2]);
-    }
-
-    private static int[][][] BuildTetraTables()
-    {
-        var tables = new int[Tetrahedra.Length][][];
-
-        for (int t = 0; t < Tetrahedra.Length; t++)
-        {
-            int[] tet = Tetrahedra[t];
-            tables[t] = new int[16][];
-
-            for (int mask = 0; mask < 16; mask++)
-            {
-                var crossing = new List<int>();
-                for (int e = 0; e < 6; e++)
-                {
-                    int a = TetraEdges[e][0];
-                    int b = TetraEdges[e][1];
-                    if (((mask >> a) & 1) != ((mask >> b) & 1))
-                        crossing.Add(e);
-                }
-
-                if (crossing.Count == 0)
-                {
-                    tables[t][mask] = Array.Empty<int>();
-                    continue;
-                }
-
-                var ins = new List<int>();
-                var outs = new List<int>();
-                Vector3 inCenter = Vector3.Zero;
-                Vector3 outCenter = Vector3.Zero;
-
-                for (int i = 0; i < 4; i++)
-                {
-                    if (((mask >> i) & 1) != 0)
-                    {
-                        ins.Add(i);
-                        inCenter += CornerPos(tet[i]);
-                    }
-                    else
-                    {
-                        outs.Add(i);
-                        outCenter += CornerPos(tet[i]);
-                    }
-                }
-
-                inCenter /= ins.Count;
-                outCenter /= outs.Count;
-                Vector3 outward = outCenter - inCenter;
-
-                int[] ordered;
-                if (crossing.Count == 3)
-                {
-                    ordered = crossing.ToArray();
-                }
-                else
-                {
-                    // 2 inside / 2 outside: the four crossing edges form a cycle.
-                    ordered = new[]
-                    {
-                        EdgeId(ins[0], outs[0]),
-                        EdgeId(ins[0], outs[1]),
-                        EdgeId(ins[1], outs[1]),
-                        EdgeId(ins[1], outs[0])
-                    };
-                }
-
-                var tris = new List<int[]>();
-                tris.Add(new[] { ordered[0], ordered[1], ordered[2] });
-                if (ordered.Length == 4)
-                    tris.Add(new[] { ordered[0], ordered[2], ordered[3] });
-
-                var flat = new List<int>();
-
-                foreach (int[] tri in tris)
-                {
-                    // Edge midpoints are a nondegenerate stand-in for the real
-                    // crossing points, so the winding decision is purely combinatorial.
-                    Vector3 m0 = EdgeMid(tet, tri[0]);
-                    Vector3 m1 = EdgeMid(tet, tri[1]);
-                    Vector3 m2 = EdgeMid(tet, tri[2]);
-
-                    Vector3 n = (m1 - m0).Cross(m2 - m0);
-
-                    bool swap = n.Dot(outward) < 0.0f;
-                    if (ClockwiseFrontFaces)
-                        swap = !swap;
-
-                    flat.Add(tri[0]);
-                    flat.Add(swap ? tri[2] : tri[1]);
-                    flat.Add(swap ? tri[1] : tri[2]);
-                }
-
-                tables[t][mask] = flat.ToArray();
-            }
-        }
-
-        return tables;
-    }
-
-    private static Vector3 EdgeMid(int[] tet, int edge)
-    {
-        return (CornerPos(tet[TetraEdges[edge][0]]) +
-                CornerPos(tet[TetraEdges[edge][1]])) * 0.5f;
-    }
-
-    public static ArrayMesh Generate(
-        List<TreeGenerator.BranchSegment> branches,
-        TreeParameters parameters)
-    {
+        ArrayMesh mesh = new();
         if (branches.Count == 0)
-            return new ArrayMesh();
+            return mesh;
 
         float voxel = Mathf.Max(parameters.VoxelSize, 0.005f);
-        float blend = Mathf.Max(parameters.BlendRadius, 0.0f);
+        float blend = Mathf.Max(parameters.BlendRadius, 0f);
+        float minRadius = voxel * 0.6f; // thinner than this can't be resolved by the grid
         int count = branches.Count;
 
-        // ---- Per-branch precomputation (once, not per grid point) ----
-        Vector3[] segStart = new Vector3[count];
-        Vector3[] segDir = new Vector3[count];
+        // ---------------- Per-segment data ----------------
+        Vector3[] start = new Vector3[count];
+        Vector3[] dir = new Vector3[count];
         float[] invLenSq = new float[count];
-        float[] radii = new float[count];
+        float[] r0 = new float[count]; // radius at segment start (from the L-system)
+        float[] r1 = new float[count]; // radius at segment end
+        int[] chainOf = new int[count];
+        List<List<int>> chains = new();
 
         Vector3 min = branches[0].Start;
-        Vector3 max = branches[0].Start;
-        float maxRadius = 0.0f;
+        Vector3 max = min;
+        float maxRadius = 0f;
 
         for (int i = 0; i < count; i++)
         {
             var b = branches[i];
+            start[i] = b.Start;
+            dir[i] = b.End - b.Start;
 
-            segStart[i] = b.Start;
-            segDir[i] = b.End - b.Start;
+            float lenSq = dir[i].LengthSquared();
+            invLenSq[i] = lenSq > 1e-6f ? 1f / lenSq : 0f;
 
-            float lenSq = segDir[i].LengthSquared();
-            invLenSq[i] = lenSq <= 0.000001f ? 0.0f : 1.0f / lenSq;
+            r0[i] = Mathf.Max(b.Radius, minRadius);
+            r1[i] = r0[i];
+            maxRadius = Mathf.Max(maxRadius, r0[i]);
 
-            float r = parameters.TrunkRadius *
-                      Mathf.Pow(parameters.BranchRadiusTighteningFactor, b.Depth);
-            r = Mathf.Max(r, parameters.MinimumBranchRadius);
-            radii[i] = r;
-            maxRadius = Mathf.Max(maxRadius, r);
+            // Same depth as the parent means the same branch (children are depth + 1).
+            bool continues = b.ParentIndex >= 0 && branches[b.ParentIndex].Depth == b.Depth;
+            if (continues)
+            {
+                chainOf[i] = chainOf[b.ParentIndex];
+                r1[b.ParentIndex] = r0[i]; // taper into this segment
+            }
+            else
+            {
+                chainOf[i] = chains.Count;
+                chains.Add(new List<int>());
+            }
+            chains[chainOf[i]].Add(i);
 
             min = min.Min(b.Start).Min(b.End);
             max = max.Max(b.Start).Max(b.End);
         }
 
-        float padding = maxRadius + blend + voxel * 8.0f;
-        min -= Vector3.One * padding;
-        max += Vector3.One * padding;
+        float pad = maxRadius + blend + voxel * 4f;
+        min -= Vector3.One * pad;
+        max += Vector3.One * pad;
 
-        int nx = Mathf.CeilToInt((max.X - min.X) / voxel);
+        int nx = Mathf.CeilToInt((max.X - min.X) / voxel); // cells
         int ny = Mathf.CeilToInt((max.Y - min.Y) / voxel);
         int nz = Mathf.CeilToInt((max.Z - min.Z) / voxel);
+        int sx = nx + 1, sy = ny + 1, sz = nz + 1;           // grid points
 
-        int sx = nx + 1;
-        int sy = ny + 1;
-        int sz = nz + 1;
+        // ---------------- Per-chain grid bounds ----------------
+        int chainCount = chains.Count;
+        int[][] chainSegs = new int[chainCount][];
+        int[] lox = new int[chainCount], hix = new int[chainCount];
+        int[] loy = new int[chainCount], hiy = new int[chainCount];
+        int[] loz = new int[chainCount], hiz = new int[chainCount];
 
-        // ---- Per-branch grid bounding boxes ----
-        // The surface lies within (radius + blend/4) of a branch; the extra voxels
-        // keep the gradient stencil and surface cells inside the evaluated region.
-        int[] bx0 = new int[count], bx1 = new int[count];
-        int[] by0 = new int[count], by1 = new int[count];
-        int[] bz0 = new int[count], bz1 = new int[count];
-
-        for (int i = 0; i < count; i++)
+        for (int c = 0; c < chainCount; c++)
         {
-            Vector3 a = segStart[i];
-            Vector3 b = segStart[i] + segDir[i];
-            float reach = radii[i] + blend + voxel * 3.0f;
+            chainSegs[c] = chains[c].ToArray();
+            Vector3 lo = start[chainSegs[c][0]];
+            Vector3 hi = lo;
+            float reach = 0f;
 
-            Vector3 lo = (a.Min(b) - Vector3.One * reach - min) / voxel;
-            Vector3 hi = (a.Max(b) + Vector3.One * reach - min) / voxel;
+            foreach (int i in chainSegs[c])
+            {
+                Vector3 e = start[i] + dir[i];
+                lo = lo.Min(start[i]).Min(e);
+                hi = hi.Max(start[i]).Max(e);
+                reach = Mathf.Max(reach, Mathf.Max(r0[i], r1[i]));
+            }
 
-            bx0[i] = Math.Max(Mathf.FloorToInt(lo.X), 0);
-            by0[i] = Math.Max(Mathf.FloorToInt(lo.Y), 0);
-            bz0[i] = Math.Max(Mathf.FloorToInt(lo.Z), 0);
-            bx1[i] = Math.Min(Mathf.CeilToInt(hi.X), sx - 1);
-            by1[i] = Math.Min(Mathf.CeilToInt(hi.Y), sy - 1);
-            bz1[i] = Math.Min(Mathf.CeilToInt(hi.Z), sz - 1);
+            reach += blend + voxel * 3f;
+            Vector3 glo = (lo - Vector3.One * reach - min) / voxel;
+            Vector3 ghi = (hi + Vector3.One * reach - min) / voxel;
+
+            lox[c] = Math.Max(Mathf.FloorToInt(glo.X), 0);
+            loy[c] = Math.Max(Mathf.FloorToInt(glo.Y), 0);
+            loz[c] = Math.Max(Mathf.FloorToInt(glo.Z), 0);
+            hix[c] = Math.Min(Mathf.CeilToInt(ghi.X), sx - 1);
+            hiy[c] = Math.Min(Mathf.CeilToInt(ghi.Y), sy - 1);
+            hiz[c] = Math.Min(Mathf.CeilToInt(ghi.Z), sz - 1);
         }
 
-        // ---- Build the field: splat branches in original order, parallel over z ----
+        // ---------------- Distance field ----------------
+        // Hard union inside a chain, smooth blend between chains.
         float[] field = new float[sx * sy * sz];
-        float farValue = voxel * 4.0f;
-        Vector3 minCopy = min;
+        float farValue = voxel * 4f;
+        Vector3 origin = min;
 
         Parallel.For(0, sz, z =>
         {
-            int sliceStart = z * sy * sx;
-            Array.Fill(field, float.PositiveInfinity, sliceStart, sy * sx);
+            int slice = z * sy * sx;
+            Array.Fill(field, float.PositiveInfinity, slice, sy * sx);
+            float pz = origin.Z + z * voxel;
 
-            float pz = minCopy.Z + z * voxel;
-
-            for (int b = 0; b < count; b++)
+            for (int c = 0; c < chainCount; c++)
             {
-                if (z < bz0[b] || z > bz1[b])
+                if (z < loz[c] || z > hiz[c])
                     continue;
 
-                Vector3 s = segStart[b];
-                Vector3 dir = segDir[b];
-                float inv = invLenSq[b];
-                float r = radii[b];
+                int[] segs = chainSegs[c];
 
-                for (int y = by0[b]; y <= by1[b]; y++)
+                for (int y = loy[c]; y <= hiy[c]; y++)
                 {
-                    float py = minCopy.Y + y * voxel;
+                    float py = origin.Y + y * voxel;
                     int row = (z * sy + y) * sx;
 
-                    for (int x = bx0[b]; x <= bx1[b]; x++)
+                    for (int x = lox[c]; x <= hix[c]; x++)
                     {
-                        Vector3 p = new Vector3(minCopy.X + x * voxel, py, pz);
-                        Vector3 d = p - s;
+                        Vector3 p = new(origin.X + x * voxel, py, pz);
 
-                        float t = Mathf.Clamp(d.Dot(dir) * inv, 0.0f, 1.0f);
-                        float dist = (d - dir * t).Length();
+                        float d = float.PositiveInfinity;
+                        foreach (int s in segs)
+                        {
+                            Vector3 q = p - start[s];
+                            float t = Mathf.Clamp(q.Dot(dir[s]) * invLenSq[s], 0f, 1f);
+                            float sd = (q - dir[s] * t).Length() - Mathf.Lerp(r0[s], r1[s], t);
+                            if (sd < d) d = sd;
+                        }
 
-                        int idx = row + x;
-                        field[idx] = SmoothMinimum(field[idx], dist - r, blend);
+                        field[row + x] = SmoothMin(field[row + x], d, blend);
                     }
                 }
             }
 
-            // Anything no branch reached is far from the surface.
-            for (int i = sliceStart; i < sliceStart + sy * sx; i++)
-            {
+            for (int i = slice; i < slice + sy * sx; i++)
                 if (float.IsPositiveInfinity(field[i]))
                     field[i] = farValue;
-            }
         });
 
-        // ---- Marching tetrahedra with shared, indexed edge vertices ----
-        var vertices = new List<Vector3>();
-        var normals = new List<Vector3>();
-        var indices = new List<int>();
-        var edgeCache = new Dictionary<long, int>();
+        // ---------------- Surface nets ----------------
+        List<Vector3> vertices = new();
+        List<Vector3> normals = new();
+        List<int> indices = new();
 
-        int[] cornerOffset = new int[8];
-        for (int i = 0; i < 8; i++)
-        {
-            cornerOffset[i] =
-                (CubeCorners[i][2] * sy + CubeCorners[i][1]) * sx + CubeCorners[i][0];
-        }
-
-        float[] v = new float[8];
-        int[] ids = new int[8];
+        int[] cellVertex = new int[nx * ny * nz];
+        Array.Fill(cellVertex, -1);
 
         Vector3 Gradient(int gx, int gy, int gz)
         {
@@ -322,101 +170,110 @@ public static class SolidTreeMesher
             return new Vector3(
                 (field[(gz * sy + gy) * sx + xp] - field[(gz * sy + gy) * sx + xm]) / (xp - xm),
                 (field[(gz * sy + yp) * sx + gx] - field[(gz * sy + ym) * sx + gx]) / (yp - ym),
-                (field[(zp * sy + gy) * sx + gx] - field[(zm * sy + gy) * sx + gx]) / (zp - zm)
-            );
+                (field[(zp * sy + gy) * sx + gx] - field[(zm * sy + gy) * sx + gx]) / (zp - zm));
         }
 
-        int GetVertex(int la, int lb, int cx, int cy, int cz)
-        {
-            int ga = ids[la];
-            int gb = ids[lb];
-
-            // Canonical endpoint order => bit-identical vertex from every neighbour.
-            if (ga > gb)
-            {
-                (ga, gb) = (gb, ga);
-                (la, lb) = (lb, la);
-            }
-
-            long key = ((long)ga << 32) | (uint)gb;
-
-            if (edgeCache.TryGetValue(key, out int found))
-                return found;
-
-            int ax = cx + CubeCorners[la][0];
-            int ay = cy + CubeCorners[la][1];
-            int az = cz + CubeCorners[la][2];
-            int bxg = cx + CubeCorners[lb][0];
-            int byg = cy + CubeCorners[lb][1];
-            int bzg = cz + CubeCorners[lb][2];
-
-            float va = v[la];
-            float vb = v[lb];
-
-            // va and vb have opposite sign classes, so va - vb != 0.
-            float t = va / (va - vb);
-
-            Vector3 pa = minCopy + new Vector3(ax * voxel, ay * voxel, az * voxel);
-            Vector3 pb = minCopy + new Vector3(bxg * voxel, byg * voxel, bzg * voxel);
-
-            Vector3 n = Gradient(ax, ay, az).Lerp(Gradient(bxg, byg, bzg), t);
-            n = n.LengthSquared() > 1e-12f ? n.Normalized() : Vector3.Up;
-
-            int index = vertices.Count;
-            vertices.Add(pa + (pb - pa) * t);
-            normals.Add(n);
-            edgeCache[key] = index;
-            return index;
-        }
+        float[] v = new float[8];
 
         for (int z = 0; z < nz; z++)
+        for (int y = 0; y < ny; y++)
+        for (int x = 0; x < nx; x++)
         {
-            for (int y = 0; y < ny; y++)
+            int mask = 0;
+            for (int i = 0; i < 8; i++)
             {
-                int rowBase = (z * sy + y) * sx;
+                v[i] = field[((z + (i >> 2 & 1)) * sy + (y + (i >> 1 & 1))) * sx + (x + (i & 1))];
+                if (v[i] < 0f) mask |= 1 << i;
+            }
 
-                for (int x = 0; x < nx; x++)
+            if (mask == 0 || mask == 255)
+                continue;
+
+            // Average the points where the 12 cube edges cross the surface.
+            Vector3 sum = Vector3.Zero;
+            int crossings = 0;
+
+            for (int i = 0; i < 8; i++)
+            for (int bit = 1; bit <= 4; bit <<= 1)
+            {
+                if ((i & bit) != 0) continue;
+                int j = i | bit;
+                if ((v[i] < 0f) == (v[j] < 0f)) continue;
+
+                float t = v[i] / (v[i] - v[j]);
+                Vector3 a = new(i & 1, i >> 1 & 1, i >> 2 & 1);
+                Vector3 b = new(j & 1, j >> 1 & 1, j >> 2 & 1);
+                sum += a + (b - a) * t;
+                crossings++;
+            }
+
+            Vector3 local = sum / crossings; // position inside the cell, 0..1
+
+            // Normal: field gradient, trilinearly interpolated to the vertex.
+            Vector3 n = Vector3.Zero;
+            for (int i = 0; i < 8; i++)
+            {
+                float wx = (i & 1) != 0 ? local.X : 1f - local.X;
+                float wy = (i >> 1 & 1) != 0 ? local.Y : 1f - local.Y;
+                float wz = (i >> 2 & 1) != 0 ? local.Z : 1f - local.Z;
+                n += Gradient(x + (i & 1), y + (i >> 1 & 1), z + (i >> 2 & 1)) * (wx * wy * wz);
+            }
+
+            cellVertex[(z * ny + y) * nx + x] = vertices.Count;
+            vertices.Add(origin + (new Vector3(x, y, z) + local) * voxel);
+            normals.Add(n.LengthSquared() > 1e-12f ? n.Normalized() : Vector3.Up);
+        }
+
+        // One quad per grid edge that crosses the surface, joining the 4 cells around it.
+        int[] pos = new int[3];
+        int[] dims = { nx, ny, nz };
+        int[] stride = { 1, sx, sx * sy };
+
+        for (int z = 0; z < sz; z++)
+        for (int y = 0; y < sy; y++)
+        for (int x = 0; x < sx; x++)
+        {
+            pos[0] = x; pos[1] = y; pos[2] = z;
+            int idx = (z * sy + y) * sx + x;
+            bool inside = field[idx] < 0f;
+
+            for (int axis = 0; axis < 3; axis++)
+            {
+                int u = (axis + 1) % 3, w = (axis + 2) % 3;
+
+                if (pos[axis] >= dims[axis] ||
+                    pos[u] < 1 || pos[u] >= dims[u] ||
+                    pos[w] < 1 || pos[w] >= dims[w])
+                    continue;
+
+                if (inside == (field[idx + stride[axis]] < 0f))
+                    continue;
+
+                // Cells around the edge, counter-clockwise about +axis.
+                int q0 = Cell(pos, u, w, -1, -1, nx, ny, cellVertex);
+                int q1 = Cell(pos, u, w, 0, -1, nx, ny, cellVertex);
+                int q2 = Cell(pos, u, w, 0, 0, nx, ny, cellVertex);
+                int q3 = Cell(pos, u, w, -1, 0, nx, ny, cellVertex);
+
+                if (q0 < 0 || q1 < 0 || q2 < 0 || q3 < 0)
+                    continue;
+
+                // Inside-to-outside along +axis: the ring faces outward counter-clockwise.
+                // Godot wants clockwise, so reverse in that case.
+                bool reverse = inside ^ FlipWinding;
+
+                if (reverse)
                 {
-                    int baseIdx = rowBase + x;
-                    int cubeMask = 0;
-
-                    for (int i = 0; i < 8; i++)
-                    {
-                        int id = baseIdx + cornerOffset[i];
-                        ids[i] = id;
-                        v[i] = field[id];
-                        if (v[i] < 0.0f)
-                            cubeMask |= 1 << i;
-                    }
-
-                    // Entire cube inside or outside: no surface.
-                    if (cubeMask == 0 || cubeMask == 255)
-                        continue;
-
-                    for (int t = 0; t < 6; t++)
-                    {
-                        int[] tet = Tetrahedra[t];
-
-                        int mask = 0;
-                        for (int i = 0; i < 4; i++)
-                        {
-                            if (v[tet[i]] < 0.0f)
-                                mask |= 1 << i;
-                        }
-
-                        int[] tris = TetraTables[t][mask];
-
-                        for (int k = 0; k < tris.Length; k++)
-                        {
-                            int[] edge = TetraEdges[tris[k]];
-                            indices.Add(GetVertex(tet[edge[0]], tet[edge[1]], x, y, z));
-                        }
-                    }
+                    indices.Add(q0); indices.Add(q2); indices.Add(q1);
+                    indices.Add(q0); indices.Add(q3); indices.Add(q2);
+                }
+                else
+                {
+                    indices.Add(q0); indices.Add(q1); indices.Add(q2);
+                    indices.Add(q0); indices.Add(q2); indices.Add(q3);
                 }
             }
         }
-
-        var mesh = new ArrayMesh();
 
         if (indices.Count == 0)
             return mesh;
@@ -426,20 +283,25 @@ public static class SolidTreeMesher
         arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
         arrays[(int)Mesh.ArrayType.Normal] = normals.ToArray();
         arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
-
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         return mesh;
     }
 
-    private static float SmoothMinimum(float a, float b, float k)
+    // Vertex index of the cell offset (du, dw) from a grid point in the (u, w) plane.
+    private static int Cell(int[] pos, int u, int w, int du, int dw, int nx, int ny, int[] cellVertex)
     {
-        if (float.IsPositiveInfinity(a))
-            return b;
+        int x = pos[0], y = pos[1], z = pos[2];
+        if (u == 0) x += du; else if (u == 1) y += du; else z += du;
+        if (w == 0) x += dw; else if (w == 1) y += dw; else z += dw;
+        return cellVertex[(z * ny + y) * nx + x];
+    }
 
-        if (k <= 0.0f)
-            return Mathf.Min(a, b);
+    private static float SmoothMin(float a, float b, float k)
+    {
+        if (float.IsPositiveInfinity(a)) return b;
+        if (k <= 0f) return Mathf.Min(a, b);
 
-        float h = Mathf.Max(k - Mathf.Abs(a - b), 0.0f) / k;
+        float h = Mathf.Max(k - Mathf.Abs(a - b), 0f) / k;
         return Mathf.Min(a, b) - h * h * k * 0.25f;
     }
 }

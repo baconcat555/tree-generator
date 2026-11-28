@@ -11,146 +11,72 @@ public partial class TreeParameters : Resource
     [ExportToolButton("Reset to Defaults")]
     public Callable ResetButton => Callable.From(ResetToDefaults);
 
-    [ExportGroup("General")]
-    [Export(PropertyHint.Range, "1,10,1")]
-    public int Iterations { get; set; } = 5;
+       [ExportGroup("General")]
+    [Export(PropertyHint.Range, "1,6,1")]
+    public int Iterations { get; set; } = 4;
 
+    // Only drives jitter. The skeleton is a pure function of the other parameters.
     [Export]
     public int RandomSeed { get; set; } = 1;
 
-    [ExportGroup("Stochastic Grammar")]
-    // Picks the phenotype (A, B or C) at each branch point.
-    [Export(PropertyHint.Range, "1,3,0.01")]
-    public float GrammarMean { get; set; } = 2.0f;
+    [ExportGroup("Shape")]
+    [Export]
+    public float TrunkLength { get; set; } = 3.0f;
 
-    [Export(PropertyHint.Range, "0,2,0.01")]
-    public float GrammarStdDev { get; set; } = 0.5f;
+    // Segments per branch. Children sprout after every segment except the first.
+    [Export(PropertyHint.Range, "2,8,1")]
+    public int Segments { get; set; } = 4;
 
-    // Picks the rotation character (1-6: > < ) ( + -) for each side branch.
-    // Mean 1 with a small spread means character 1 shows up most of the time.
-    [Export(PropertyHint.Range, "1,6,0.01")]
-    public float RotationMean { get; set; } = 1.0f;
+    // Child length as a fraction of the parent's total length.
+    [Export(PropertyHint.Range, "0.3,0.9,0.01")]
+    public float LengthRatio { get; set; } = 0.65f;
 
-    [Export(PropertyHint.Range, "0,3,0.01")]
-    public float RotationStdDev { get; set; } = 0.6f;
+    // Degrees between a child and its parent.
+    [Export(PropertyHint.Range, "10,90,0.5")]
+    public float BranchAngle { get; set; } = 45.0f;
 
+    // Roll between successive children (137.5 = golden angle, even spread).
+    [Export(PropertyHint.Range, "0,360,0.5")]
+    public float Divergence { get; set; } = 137.5f;
 
-    [ExportGroup("Phenotype A Lean")]
-    // Per-segment pull sideways on A branches only. B and C have none.
+    [ExportGroup("Bending")]
+    // Per-segment pull toward world up. Negative = droop.
+    [Export(PropertyHint.Range, "-0.5,0.5,0.005")]
+    public float Tropism { get; set; } = 0.1f;
+
+    // Per-segment sideways pull (e.g. toward the wind) and its compass direction.
     [Export(PropertyHint.Range, "0,0.5,0.005")]
-    public float ALeanStrength { get; set; } = 0.12f;
+    public float LeanStrength { get; set; } = 0.0f;
 
-    // Compass direction of the pull (0-360).
     [Export(PropertyHint.Range, "0,360,1")]
-    public float ALeanAzimuth { get; set; } = 0.0f;
+    public float LeanAzimuth { get; set; } = 0.0f;
 
-    // Random variation per segment: strength is multiplied by (1 + g * spread).
+    [ExportGroup("Jitter")]
+    // Random variation per individual. All 0 = one tree per parameter set.
+    // Length is a fraction (0.1 = +-10%); angle and azimuth are degrees.
     [Export(PropertyHint.Range, "0,1,0.01")]
-    public float ALeanStrengthSpread { get; set; } = 0.5f;
+    public float LengthJitter { get; set; } = 0.1f;
 
-    // Random variation of the direction per segment, in degrees.
-    [Export(PropertyHint.Range, "0,90,1")]
-    public float ALeanAzimuthSpread { get; set; } = 25.0f;
+    [Export(PropertyHint.Range, "0,45,0.5")]
+    public float AngleJitter { get; set; } = 5.0f;
 
+    [Export(PropertyHint.Range, "0,90,0.5")]
+    public float AzimuthJitter { get; set; } = 10.0f;
 
-    [ExportGroup("Emergent Bending")]
-    // Degrees of bend per segment, one entry per rotation character: > < ) ( + -
-    // The defaults make the dominant character bend further the way it turns,
-    // which gives a slight lean without any direction being stored.
+    [ExportGroup("Thickness")]
     [Export]
-    public float[] RotationCurvature { get; set; } = { 3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f };
+    public float TrunkRadius { get; set; } = 0.15f;
 
+    // Child radius as a fraction of the parent's radius at the fork.
+    [Export(PropertyHint.Range, "0.1,1,0.01")]
+    public float BranchRadiusTighteningFactor { get; set; } = 0.65f;
 
-    // Per-segment pull toward world up, scaled by depth. Negative = droop.
-    [Export(PropertyHint.Range, "-1,1,0.01")]
-    public float UpwardTropism { get; set; } = 0.15f;
-
-    // Twist about the branch's own axis per segment. Only visible together with a bend,
-    // where it turns the bend plane along the branch (a spiral).
-    [Export(PropertyHint.Range, "-90,90,0.5")]
-    public float SpiralTwist { get; set; } = 0.0f;
-
-    // Extra bend that grows from 0 at the trunk to full strength at the deepest branches.
-    [Export(PropertyHint.Range, "-30,30,0.5")]
-    public float TipCurvature { get; set; } = 2.0f;
-
-    [ExportGroup("Branch Growth")]
-    // Scales the random variation of lengths and angles at each depth.
-    [Export(PropertyHint.Range, "0,1,0.01")]
-    public float TighteningFactor { get; set; } = 0.65f;
-
-    // Multiplies every segment length by LengthDecay^depth.
-    // 1 = no decay (branches keep their full length at every depth).
-    // Below 1, deeper branches get shorter, so crown size stops growing with Iterations.
-    [Export(PropertyHint.Range, "0.3,1,0.01")]
-    public float LengthDecay { get; set; } = 1.0f;
+    // Radius at the tip of a branch as a fraction of its base radius.
+    [Export(PropertyHint.Range, "0.1,1,0.01")]
+    public float Taper { get; set; } = 0.7f;
 
     [Export]
-    public float MinimumBranchLength { get; set; } = 0.05f;
-
-    [ExportGroup("Trunk")]
-    [Export]
-    public float TrunkLength { get; set; } = 2.0f;
-
-    [Export]
-    public float TrunkLengthStdDev { get; set; } = 0.0f;
-
-    [ExportGroup("Base A")]
-    [Export]
-    public float ALength { get; set; } = 0.5f;
-
-    [Export]
-    public float ALengthStdDev { get; set; } = 0.25f;
-
-    [Export]
-    public float AAngle { get; set; } = 70.0f;
-
-    [Export]
-    public float AAngleStdDev { get; set; } = 15.0f;
-
-    [Export]
-    public float AAzimuth { get; set; } = 137.5f;
-
-    [Export]
-    public float AAzimuthStdDev { get; set; } = 30.0f;
-
-    [ExportGroup("Base B")]
-    [Export]
-    public float BLength { get; set; } = 0.47f;
-
-    [Export]
-    public float BLengthStdDev { get; set; } = 0.25f;
-
-    [Export]
-    public float BAngle { get; set; } = 70.0f;
-
-    [Export]
-    public float BAngleStdDev { get; set; } = 15.0f;
-
-    [Export]
-    public float BAzimuth { get; set; } = 275.0f;
-
-    [Export]
-    public float BAzimuthStdDev { get; set; } = 30.0f;
-
-    [ExportGroup("Base C")]
-    [Export]
-    public float CLength { get; set; } = 0.42f;
-
-    [Export]
-    public float CLengthStdDev { get; set; } = 0.25f;
-
-    [Export]
-    public float CAngle { get; set; } = 70.0f;
-
-    [Export]
-    public float CAngleStdDev { get; set; } = 15.0f;
-
-    [Export]
-    public float CAzimuth { get; set; } = 52.5f;
-
-    [Export]
-    public float CAzimuthStdDev { get; set; } = 30.0f;
+    public float MinimumBranchRadius { get; set; } = 0.015f;
 
     [ExportGroup("Mesh Generation")]
     [Export]
@@ -165,83 +91,35 @@ public partial class TreeParameters : Resource
     [Export(PropertyHint.Range, "0,0.3,0.005")]
     public float BlendRadius { get; set; } = 0.08f;
 
-    [Export]
-    public float TrunkRadius { get; set; } = 0.15f;
-
-    [Export(PropertyHint.Range, "0.1,1,0.01")]
-    public float BranchRadiusTighteningFactor { get; set; } = 0.65f;
-
-    [Export]
-    public float MinimumBranchRadius { get; set; } = 0.015f;
-
     // ---------- Shuffle ----------
     public void Shuffle()
     {
         var rng = new RandomNumberGenerator();
         rng.Randomize();
 
-        // General (kept modest: growth is exponential in Iterations)
-        Iterations = rng.RandiRange(3, 7);
+        Iterations = rng.RandiRange(3, 5);
         RandomSeed = rng.RandiRange(0, 99999);
 
-        // Stochastic grammar
-        GrammarMean = rng.RandfRange(1f, 3f);
-        GrammarStdDev = rng.RandfRange(0f, 1f);
-        RotationMean = rng.RandfRange(1f, 6f);
-        RotationStdDev = rng.RandfRange(0f, 3f);
+        TrunkLength = rng.RandfRange(2f, 4f);
+        Segments = rng.RandiRange(3, 6);
+        LengthRatio = rng.RandfRange(0.45f, 0.8f);
+        BranchAngle = rng.RandfRange(25f, 70f);
+        Divergence = rng.RandfRange(0f, 360f);
 
-        // Emergent bending (a new array so the inspector picks up the change)
-        var curvature = new float[6];
-        for (int i = 0; i < curvature.Length; i++)
-            curvature[i] = rng.RandfRange(-10f, 10f);
-        RotationCurvature = curvature;
+        Tropism = rng.RandfRange(-0.1f, 0.25f);
+        LeanStrength = rng.RandfRange(0f, 0.2f);
+        LeanAzimuth = rng.RandfRange(0f, 360f);
 
-        ALeanStrength = rng.RandfRange(0f, 0.3f);
-        ALeanAzimuth = rng.RandfRange(0f, 360f);
-        ALeanStrengthSpread = rng.RandfRange(0f, 0.8f);
-        ALeanAzimuthSpread = rng.RandfRange(0f, 60f);
+        LengthJitter = rng.RandfRange(0f, 0.2f);
+        AngleJitter = rng.RandfRange(0f, 10f);
+        AzimuthJitter = rng.RandfRange(0f, 20f);
 
+        TrunkRadius = rng.RandfRange(0.08f, 0.25f);
+        BranchRadiusTighteningFactor = rng.RandfRange(0.5f, 0.8f);
+        Taper = rng.RandfRange(0.5f, 0.9f);
 
-        SpiralTwist = rng.RandfRange(-45f, 45f);
-        TipCurvature = rng.RandfRange(-15f, 15f);
-
-        // Branch growth
-        TighteningFactor = rng.RandfRange(0.4f, 0.9f);
-        LengthDecay = rng.RandfRange(0.6f, 1f);
-
-        // Trunk
-        TrunkLength = rng.RandfRange(1f, 3.5f);
-        TrunkLengthStdDev = rng.RandfRange(0f, 0.5f);
-
-        // Bases A, B, C
-        ALength = rng.RandfRange(0.25f, 0.8f);
-        ALengthStdDev = rng.RandfRange(0f, 0.3f);
-        AAngle = rng.RandfRange(25f, 90f);
-        AAngleStdDev = rng.RandfRange(0f, 30f);
-        AAzimuth = rng.RandfRange(0f, 360f);
-        AAzimuthStdDev = rng.RandfRange(0f, 45f);
-
-        BLength = rng.RandfRange(0.25f, 0.8f);
-        BLengthStdDev = rng.RandfRange(0f, 0.3f);
-        BAngle = rng.RandfRange(25f, 90f);
-        BAngleStdDev = rng.RandfRange(0f, 30f);
-        BAzimuth = rng.RandfRange(0f, 360f);
-        BAzimuthStdDev = rng.RandfRange(0f, 45f);
-
-        CLength = rng.RandfRange(0.25f, 0.8f);
-        CLengthStdDev = rng.RandfRange(0f, 0.3f);
-        CAngle = rng.RandfRange(25f, 90f);
-        CAngleStdDev = rng.RandfRange(0f, 30f);
-        CAzimuth = rng.RandfRange(0f, 360f);
-        CAzimuthStdDev = rng.RandfRange(0f, 45f);
-
-        // Radii (mesh toggles and VoxelSize are left alone on purpose,
-        // since they affect performance rather than tree shape)
-        TrunkRadius = rng.RandfRange(0.08f, 0.3f);
-        BranchRadiusTighteningFactor = rng.RandfRange(0.5f, 0.85f);
-
-        NotifyPropertyListChanged(); // refresh the inspector
-        EmitChanged();               // tell listeners to regenerate
+        NotifyPropertyListChanged();
+        EmitChanged();
     }
 
     // ---------- Reset ----------

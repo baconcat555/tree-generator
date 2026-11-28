@@ -26,6 +26,7 @@ public partial class TreeGenerator : Node3D
     {
         public Vector3 Start;
         public Vector3 End;
+        public float Radius;
         public int Depth;
         public int ParentIndex; // -1 for the root
     }
@@ -34,10 +35,10 @@ public partial class TreeGenerator : Node3D
     {
         public Vector3 Position;
         public Basis Rotation;
+        public float Radius;
         public int Depth;
         public int LastSegment;
     }
-
     public override void _Ready()
     {
         if (!Engine.IsEditorHint())
@@ -105,6 +106,7 @@ public partial class TreeGenerator : Node3D
                     {
                         Start = t.Position,
                         End = next,
+                        Radius = t.Radius,
                         Depth = t.Depth,
                         ParentIndex = t.LastSegment
                     });
@@ -134,6 +136,10 @@ public partial class TreeGenerator : Node3D
 
                 case 'T':
                     t.Rotation = Bend(t.Rotation, new Vector3(args[0], args[1], args[2]));
+                    break;
+                
+                case '!':
+                    t.Radius = Math.Max(args[0], 0f);
                     break;
             }
         }
