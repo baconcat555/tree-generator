@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Tree Generator"
-run/main_scene="uid://cofnhdcclon1w"
+run/main_scene="uid://c71i2u6i4pcm5"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 

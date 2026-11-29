@@ -1,8 +1,8 @@
 [gd_scene format=4 uid="uid://dhyo4cvalmk7h"]
 
-[ext_resource type="Script" uid="uid://cjyvm1i1filol" path="res://Scripts/TreeGenerator.cs" id="1_brfkd"]
-[ext_resource type="Script" uid="uid://bj1d7nlvttjwe" path="res://Scripts/TreeParameters.cs" id="2_gvmkm"]
-[ext_resource type="Script" uid="uid://b7pinfub4mduo" path="res://CameraControl.cs" id="2_nnvrw"]
+[ext_resource type="Script" uid="uid://cjyvm1i1filol" path="res://Scripts/Tree/TreeGenerator.cs" id="1_brfkd"]
+[ext_resource type="Script" uid="uid://bj1d7nlvttjwe" path="res://Scripts/Tree/TreeParameters.cs" id="2_gvmkm"]
+[ext_resource type="Script" uid="uid://b7pinfub4mduo" path="res://Scripts/Camera/CameraControl.cs" id="2_nnvrw"]
 
 [sub_resource type="Resource" id="Resource_gvmkm"]
 script = ExtResource("2_gvmkm")
