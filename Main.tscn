@@ -11,10 +11,12 @@
 [ext_resource type="Script" uid="uid://cpt8p32gdlrla" path="res://TreePlacer.cs" id="9_20pc6"]
 [ext_resource type="Resource" uid="uid://c0ewrcdmmplfu" path="res://Resources/BiomeMapData.tres" id="10_5vvyt"]
 [ext_resource type="Resource" uid="uid://bsnawx1rvgn6d" path="res://Trees/TreeCollection.tres" id="11_c6i3y"]
+[ext_resource type="Texture2D" uid="uid://cdgj85drieou4" path="res://icon.svg" id="11_fpfj3"]
 [ext_resource type="Script" uid="uid://bj1d7nlvttjwe" path="res://Scripts/Tree/TreeParameters.cs" id="11_j4qnp"]
 [ext_resource type="Resource" uid="uid://cmwke6nnarq4x" path="res://Trees/Exported/Plains_001.tres" id="12_j4qnp"]
-[ext_resource type="Resource" uid="uid://dg40r4sq3uet5" path="res://Trees/Exported/Swamp_001.tres" id="13_c2ibq"]
+[ext_resource type="Resource" uid="uid://d0ekqp4qroh4x" path="res://Trees/EvolvedTrees.tres" id="12_sc1dx"]
 [ext_resource type="Resource" uid="uid://c0ig0vg7ivbas" path="res://Trees/Exported/Mountain_001.tres" id="13_fpfj3"]
+[ext_resource type="Resource" uid="uid://c618s7cg2hp76" path="res://Trees/Exported/Swamp_002.tres" id="16_sc1dx"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_wkp8b"]
 geometry_parsed_geometry_type = 1
@@ -88,17 +90,39 @@ vertex_color_use_as_albedo = true
 
 [sub_resource type="ImmediateMesh" id="ImmediateMesh_5tuhn"]
 
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_nc3bd"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j4qnp"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
 
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_rk3co"]
-noise = SubResource("FastNoiseLite_nc3bd")
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_fpfj3"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sc1dx"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_kjvhd"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5tuhn"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_2gh4u"]
 
 [sub_resource type="Resource" id="Resource_2gh4u"]
 script = ExtResource("11_j4qnp")
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j2ny4"]
+albedo_color = Color(0.3529412, 0.2509804, 0.1882353, 1)
+roughness = 0.95
+
 [node name="Node3D" type="Node3D" unique_id=1316145129]
 script = ExtResource("1_lgr22")
-Seed = -1641999503
+Width = 20
+Seed = -1123416903
 DetailFrequency = 0.001
 SeaEdgeColor = Color(0, 0.18410647, 0.30948797, 1)
 MountainRidgeHeight = 80.0
@@ -177,12 +201,29 @@ material_override = SubResource("StandardMaterial3D_wkp8b")
 mesh = SubResource("ImmediateMesh_20pc6")
 
 [node name="@MeshInstance3D@20072" type="MeshInstance3D" parent="VisualizeWind" unique_id=892846278]
+visible = false
 material_override = SubResource("StandardMaterial3D_fpfj3")
 mesh = SubResource("ImmediateMesh_sc1dx")
 
 [node name="@MeshInstance3D@20073" type="MeshInstance3D" parent="VisualizeWind" unique_id=235797127]
+visible = false
 material_override = SubResource("StandardMaterial3D_kjvhd")
 mesh = SubResource("ImmediateMesh_5tuhn")
+
+[node name="@MeshInstance3D@19912" type="MeshInstance3D" parent="VisualizeWind" unique_id=352243226]
+visible = false
+material_override = SubResource("StandardMaterial3D_j4qnp")
+mesh = SubResource("ImmediateMesh_fpfj3")
+
+[node name="@MeshInstance3D@19913" type="MeshInstance3D" parent="VisualizeWind" unique_id=1662668361]
+visible = false
+material_override = SubResource("StandardMaterial3D_sc1dx")
+mesh = SubResource("ImmediateMesh_kjvhd")
+
+[node name="@MeshInstance3D@20073" type="MeshInstance3D" parent="VisualizeWind" unique_id=584716019]
+visible = false
+material_override = SubResource("StandardMaterial3D_5tuhn")
+mesh = SubResource("ImmediateMesh_2gh4u")
 
 [node name="TreePlacer" type="Node3D" parent="." unique_id=491005237 node_paths=PackedStringArray("TerrainNode", "TerrainSettings")]
 script = ExtResource("9_20pc6")
@@ -190,11 +231,29 @@ TerrainNode = NodePath("../Terrain3D_store")
 TerrainSettings = NodePath("..")
 BiomeMap = ExtResource("10_5vvyt")
 WindField = ExtResource("8_trn2v")
-DensityTexture = SubResource("NoiseTexture2D_rk3co")
-TreeCount = 100
+DensityTexture = ExtResource("11_fpfj3")
+TreeCount = 50
+PlacementSeed = 2
+OverrideResolution = true
+VoxelSize = 0.115
+BlendRadius = 0.035
+OverrideIterations = true
+IterationsOverride = 5
+OverrideRadius = true
+TrunkRadiusOverride = 0.415
+MinimumBranchRadiusOverride = 0.065
+EvolvedCollection = ExtResource("12_sc1dx")
+PopulationSize = 25
+Generations = 5
+EliteCount = 1
+TournamentSize = 4
+MutationRate = 0.22
+HeightWeight = 0.5
 Template = SubResource("Resource_2gh4u")
 PlainsTemplate = ExtResource("12_j4qnp")
 MountainTemplate = ExtResource("13_fpfj3")
-SwampTemplate = ExtResource("13_c2ibq")
+SwampTemplate = ExtResource("16_sc1dx")
 RandomizeTreeSeeds = true
+LeanPerWindSpeed = 0.01
+TreeMaterial = SubResource("StandardMaterial3D_j2ny4")
 Collection = ExtResource("11_c6i3y")

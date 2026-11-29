@@ -1,0 +1,1373 @@
+[gd_resource type="Resource" script_class="TreeCollection" format=3 uid="uid://d0ekqp4qroh4x"]
+
+[ext_resource type="Script" uid="uid://biu4s7puyi3ac" path="res://Scripts/Tree/TreeInstanceData.cs" id="1_kwfn3"]
+[ext_resource type="Script" uid="uid://bj1d7nlvttjwe" path="res://Scripts/Tree/TreeParameters.cs" id="2_g1opv"]
+[ext_resource type="Script" uid="uid://qw8riq72mana" path="res://Scripts/Tree/TreeCollection.cs" id="3_bxpib"]
+
+[sub_resource type="Resource" id="Resource_kwfn3"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.564774
+LengthRatio = 0.9
+BranchAngle = 59.51431
+Divergence = 289.72006
+Tropism = -0.15092555
+LeanStrength = 0.09781024
+LengthJitter = 0.0
+AngleJitter = 16.103226
+AzimuthJitter = 24.384815
+TrunkRadius = 0.19802864
+BranchRadiusTighteningFactor = 0.7298437
+Taper = 0.7736478
+MinimumBranchRadius = 0.030039866
+RotationAngle = 6.0948915
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_g1opv"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(145.89716, -1.5762669, -104.314026)
+Normal = Vector3(0.060739316, 0.99606824, -0.06448843)
+Wind = Vector3(9.725736, 0, -1.0385042)
+Biome = 3
+Parameters = SubResource("Resource_kwfn3")
+Genes = PackedFloat32Array(8.564774, 4, 0.9, 59.51431, 289.72006, -0.15092555, 0.09781024, 0, 4, 99999, 0, 16.103226, 24.384815, 0.19802864, 0.7298437, 0.7736478, 0.030039866)
+
+[sub_resource type="Resource" id="Resource_bxpib"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.862509
+LengthRatio = 0.9
+BranchAngle = 67.797966
+Divergence = 113.40474
+Tropism = 0.18400282
+LeanStrength = 0.1605512
+LengthJitter = 0.093814634
+AngleJitter = 14.012442
+AzimuthJitter = 16.614388
+TrunkRadius = 0.26568648
+BranchRadiusTighteningFactor = 0.7497087
+Taper = 0.6980571
+MinimumBranchRadius = 0.04369663
+RotationAngle = 11.046611
+
+[sub_resource type="Resource" id="Resource_3nvmg"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-170.43799, 6.986325, -92.70819)
+Normal = Vector3(-0.28130168, 0.7925896, 0.5409909)
+Wind = Vector3(15.757645, 0.76671374, -3.0762813)
+Parameters = SubResource("Resource_bxpib")
+Genes = PackedFloat32Array(8.862509, 4, 0.9, 67.797966, 113.40474, 0.18400282, 0.1605512, 0, 4, 99999, 0.093814634, 14.012442, 16.614388, 0.26568648, 0.7497087, 0.6980571, 0.04369663)
+
+[sub_resource type="Resource" id="Resource_sg8l8"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 6.777848
+Segments = 5
+LengthRatio = 0.7253779
+BranchAngle = 63.439568
+Divergence = 103.922
+Tropism = 0.05065465
+LeanStrength = 0.13438153
+LengthJitter = 0.5502492
+AngleJitter = 1.9804033
+AzimuthJitter = 21.828661
+TrunkRadius = 0.03664355
+BranchRadiusTighteningFactor = 0.5868374
+Taper = 0.86753345
+MinimumBranchRadius = 0.005
+RotationAngle = 350.56033
+
+[sub_resource type="Resource" id="Resource_7186e"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(1.5067139, 13.773058, -18.72998)
+Normal = Vector3(-0.014949052, 0.76226497, 0.64709246)
+Wind = Vector3(13.256186, -0.059957325, 2.2039747)
+Parameters = SubResource("Resource_sg8l8")
+Genes = PackedFloat32Array(6.777848, 5, 0.7253779, 63.439568, 103.922, 0.05065465, 0.13438153, 0, 4, 99999, 0.5502492, 1.9804033, 21.828661, 0.03664355, 0.5868374, 0.86753345, 0.005)
+
+[sub_resource type="Resource" id="Resource_pl2nb"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 6.9166045
+LengthRatio = 0.8944447
+BranchAngle = 64.44573
+Divergence = 252.25266
+Tropism = -0.030239135
+LeanStrength = 0.1493801
+LengthJitter = 0.1995295
+AngleJitter = 0.0
+AzimuthJitter = 34.158947
+TrunkRadius = 0.2611039
+BranchRadiusTighteningFactor = 0.4736883
+Taper = 0.9953213
+MinimumBranchRadius = 0.03126168
+RotationAngle = 31.328753
+
+[sub_resource type="Resource" id="Resource_2y1ad"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-77.27777, 2.230496, -3.3156738)
+Normal = Vector3(-0.012079592, 0.99797076, 0.062516764)
+Wind = Vector3(12.760018, 0.032777287, -7.7669864)
+Parameters = SubResource("Resource_pl2nb")
+Genes = PackedFloat32Array(6.9166045, 4, 0.8944447, 64.44573, 252.25266, -0.030239135, 0.1493801, 0, 4, 99999, 0.1995295, 0, 34.158947, 0.2611039, 0.4736883, 0.9953213, 0.03126168)
+
+[sub_resource type="Resource" id="Resource_qiqnt"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 7.744265
+Segments = 7
+LengthRatio = 0.7900188
+BranchAngle = 30.451569
+Divergence = 281.27026
+Tropism = -0.047269076
+LeanStrength = 0.06568553
+LengthJitter = 0.17010182
+AngleJitter = 9.232666
+AzimuthJitter = 16.280241
+TrunkRadius = 0.11752117
+BranchRadiusTighteningFactor = 0.675702
+Taper = 0.57278085
+MinimumBranchRadius = 0.0183685
+RotationAngle = 8.737211
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_rtt51"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-38.07245, 41.794025, -244.77246)
+Normal = Vector3(0.08951875, 0.9523865, -0.29145548)
+Wind = Vector3(6.492328, -0.22493419, -0.9977815)
+Biome = 2
+Parameters = SubResource("Resource_qiqnt")
+Genes = PackedFloat32Array(7.744265, 7, 0.7900188, 30.451569, 281.27026, -0.047269076, 0.06568553, 0, 4, 99999, 0.17010182, 9.232666, 16.280241, 0.11752117, 0.675702, 0.57278085, 0.0183685)
+
+[sub_resource type="Resource" id="Resource_03xlp"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 7.2248716
+LengthRatio = 0.89512336
+BranchAngle = 50.199448
+Divergence = 215.27863
+Tropism = -0.0542427
+LeanStrength = 0.09477806
+LengthJitter = 0.0
+AngleJitter = 8.603737
+AzimuthJitter = 0.0
+TrunkRadius = 0.15914215
+BranchRadiusTighteningFactor = 0.87116414
+Taper = 0.9560662
+MinimumBranchRadius = 0.020438775
+RotationAngle = 2.4100819
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_ru60f"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(155.75195, -7.131947, -212.49023)
+Normal = Vector3(0.08918668, 0.9869196, 0.13429604)
+Wind = Vector3(9.469422, 0, -0.39855558)
+Biome = 3
+Parameters = SubResource("Resource_03xlp")
+Genes = PackedFloat32Array(7.2248716, 4, 0.89512336, 50.199448, 215.27863, -0.0542427, 0.09477806, 0, 4, 99999, 0, 8.603737, 0, 0.15914215, 0.87116414, 0.9560662, 0.020438775)
+
+[sub_resource type="Resource" id="Resource_fuo3n"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 5.5189147
+LengthRatio = 0.9
+BranchAngle = 48.070663
+Divergence = 128.83456
+Tropism = 0.063857734
+LeanStrength = 0.09346536
+LengthJitter = 0.09253419
+AngleJitter = 29.081089
+AzimuthJitter = 0.33055678
+TrunkRadius = 0.29446763
+BranchRadiusTighteningFactor = 0.2085042
+Taper = 0.6308398
+MinimumBranchRadius = 0.028048962
+RotationAngle = 2.9966934
+
+[sub_resource type="Resource" id="Resource_hnfyh"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-98.35541, -1.6328827, 164.969)
+Normal = Vector3(0.045752063, 0.99876165, -0.019542009)
+Wind = Vector3(9.333755, 0, -0.4886212)
+Parameters = SubResource("Resource_fuo3n")
+Genes = PackedFloat32Array(5.5189147, 4, 0.9, 48.070663, 128.83456, 0.063857734, 0.09346536, 0, 4, 99999, 0.09253419, 29.081089, 0.33055678, 0.29446763, 0.2085042, 0.6308398, 0.028048962)
+
+[sub_resource type="Resource" id="Resource_05x0c"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 7.8545265
+Segments = 5
+LengthRatio = 0.84506595
+BranchAngle = 77.302246
+Divergence = 61.432716
+Tropism = 0.36821735
+LeanStrength = 0.10895815
+LengthJitter = 0.17893326
+AngleJitter = 0.0
+AzimuthJitter = 5.3941584
+TrunkRadius = 0.11906472
+BranchRadiusTighteningFactor = 0.79173815
+Taper = 0.58253896
+MinimumBranchRadius = 0.018227637
+RotationAngle = 4.3221436
+
+[sub_resource type="Resource" id="Resource_qyguy"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(215.58856, -0.78407794, 22.854797)
+Normal = Vector3(0.03993755, 0.99914014, -0.011136574)
+Wind = Vector3(10.864828, 0, -0.82115334)
+Parameters = SubResource("Resource_05x0c")
+Genes = PackedFloat32Array(7.8545265, 5, 0.84506595, 77.302246, 61.432716, 0.36821735, 0.10895815, 0, 4, 99999, 0.17893326, 0, 5.3941584, 0.11906472, 0.79173815, 0.58253896, 0.018227637)
+
+[sub_resource type="Resource" id="Resource_nfr4i"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.3766365
+LengthRatio = 0.83852714
+BranchAngle = 56.29715
+Divergence = 120.93861
+Tropism = -0.012740225
+LeanStrength = 0.12341692
+LengthJitter = 0.08802387
+AngleJitter = 14.61824
+AzimuthJitter = 1.5963764
+TrunkRadius = 0.35696703
+BranchRadiusTighteningFactor = 0.7956892
+Taper = 0.41996375
+MinimumBranchRadius = 0.009240642
+RotationAngle = 2.2749426
+
+[sub_resource type="Resource" id="Resource_ri5b3"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-336.36853, -8.650095, -107.31726)
+Normal = Vector3(-0.10424876, 0.831864, -0.54510033)
+Wind = Vector3(12.331965, 0, -0.4899011)
+Parameters = SubResource("Resource_nfr4i")
+Genes = PackedFloat32Array(8.3766365, 4, 0.83852714, 56.29715, 120.93861, -0.012740225, 0.12341692, 0, 4, 99999, 0.08802387, 14.61824, 1.5963764, 0.35696703, 0.7956892, 0.41996375, 0.009240642)
+
+[sub_resource type="Resource" id="Resource_0kjdy"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.630569
+Segments = 5
+LengthRatio = 0.8258463
+BranchAngle = 50.737076
+Divergence = 107.02226
+Tropism = 0.12223554
+LeanStrength = 0.10491196
+LengthJitter = 0.05282367
+AngleJitter = 0.0
+AzimuthJitter = 17.289938
+TrunkRadius = 0.2178452
+BranchRadiusTighteningFactor = 0.77304727
+Taper = 0.80927455
+MinimumBranchRadius = 0.035590213
+RotationAngle = 1.7518356
+
+[sub_resource type="Resource" id="Resource_yb357"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-298.49536, -8.971863, -31.752441)
+Normal = Vector3(0.17357776, 0.959543, -0.22169372)
+Wind = Vector3(10.486293, 0, -0.32072148)
+Parameters = SubResource("Resource_0kjdy")
+Genes = PackedFloat32Array(8.630569, 5, 0.8258463, 50.737076, 107.02226, 0.12223554, 0.10491196, 0, 4, 99999, 0.05282367, 0, 17.289938, 0.2178452, 0.77304727, 0.80927455, 0.035590213)
+
+[sub_resource type="Resource" id="Resource_6un6m"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 7.300534
+Segments = 5
+LengthRatio = 0.8994327
+BranchAngle = 45.479694
+Divergence = 215.95961
+Tropism = -0.034519315
+LeanStrength = 0.097580515
+LengthJitter = 0.0
+AngleJitter = 15.961995
+AzimuthJitter = 16.884638
+TrunkRadius = 0.26524574
+BranchRadiusTighteningFactor = 0.69313085
+Taper = 0.66557145
+MinimumBranchRadius = 0.022830594
+RotationAngle = 4.8036666
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_288at"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(32.35791, -7.5442834, -275.37598)
+Normal = Vector3(-0.0126963565, 0.98593605, -0.16664027)
+Wind = Vector3(9.723777, 0, -0.817155)
+Biome = 3
+Parameters = SubResource("Resource_6un6m")
+Genes = PackedFloat32Array(7.300534, 5, 0.8994327, 45.479694, 215.95961, -0.034519315, 0.097580515, 0, 4, 99999, 0, 15.961995, 16.884638, 0.26524574, 0.69313085, 0.66557145, 0.022830594)
+
+[sub_resource type="Resource" id="Resource_joumx"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.481607
+LengthRatio = 0.75663006
+BranchAngle = 46.873066
+Divergence = 185.76622
+Tropism = -0.04498273
+LeanStrength = 0.10745796
+LengthJitter = 0.05384618
+AngleJitter = 16.296658
+AzimuthJitter = 17.353518
+TrunkRadius = 0.13943948
+BranchRadiusTighteningFactor = 0.56896335
+Taper = 0.3887422
+MinimumBranchRadius = 0.017185671
+RotationAngle = 0.38144866
+
+[sub_resource type="Resource" id="Resource_xkllg"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-221.34052, -1.5948657, 102.78204)
+Normal = Vector3(-0.16918983, 0.9773719, 0.126961)
+Wind = Vector3(10.745558, 0, -0.07153998)
+Parameters = SubResource("Resource_joumx")
+Genes = PackedFloat32Array(8.481607, 4, 0.75663006, 46.873066, 185.76622, -0.04498273, 0.10745796, 0, 4, 99999, 0.05384618, 16.296658, 17.353518, 0.13943948, 0.56896335, 0.3887422, 0.017185671)
+
+[sub_resource type="Resource" id="Resource_avfq6"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 7.2335243
+Segments = 5
+LengthRatio = 0.8724287
+BranchAngle = 46.142742
+Divergence = 186.40486
+Tropism = 0.16129649
+LeanStrength = 0.094847664
+LengthJitter = 0.21596208
+AngleJitter = 0.0
+AzimuthJitter = 15.877868
+TrunkRadius = 0.18246706
+BranchRadiusTighteningFactor = 0.77948296
+Taper = 0.5720603
+MinimumBranchRadius = 0.038063135
+RotationAngle = 0.81633955
+
+[sub_resource type="Resource" id="Resource_wsxgu"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-262.14084, -5.0909986, 33.85034)
+Normal = Vector3(-0.020107204, 0.9991437, -0.03616071)
+Wind = Vector3(9.483805, 0, -0.13513263)
+Parameters = SubResource("Resource_avfq6")
+Genes = PackedFloat32Array(7.2335243, 5, 0.8724287, 46.142742, 186.40486, 0.16129649, 0.094847664, 0, 4, 99999, 0.21596208, 0, 15.877868, 0.18246706, 0.77948296, 0.5720603, 0.038063135)
+
+[sub_resource type="Resource" id="Resource_ahy7d"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 6.1194754
+Segments = 5
+LengthRatio = 0.8103228
+BranchAngle = 52.102962
+Divergence = 121.667145
+Tropism = 0.24800098
+LeanStrength = 0.040746193
+LengthJitter = 0.06657053
+AngleJitter = 0.0
+AzimuthJitter = 17.830338
+TrunkRadius = 0.20973253
+BranchRadiusTighteningFactor = 0.70378965
+Taper = 0.686051
+MinimumBranchRadius = 0.016370507
+RotationAngle = 317.51416
+
+[sub_resource type="Resource" id="Resource_v017f"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-77.28479, 1.0401837, 100.39441)
+Normal = Vector3(0.014212859, 0.9998834, -0.0055830525)
+Wind = Vector3(3.0048041, -0.028691284, 2.7520308)
+Parameters = SubResource("Resource_ahy7d")
+Genes = PackedFloat32Array(6.1194754, 5, 0.8103228, 52.102962, 121.667145, 0.24800098, 0.040746193, 0, 4, 99999, 0.06657053, 0, 17.830338, 0.20973253, 0.70378965, 0.686051, 0.016370507)
+
+[sub_resource type="Resource" id="Resource_3gk63"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.765409
+Segments = 7
+LengthRatio = 0.7969497
+BranchAngle = 39.248123
+Divergence = 101.64624
+Tropism = -0.08096409
+LeanStrength = 0.07574674
+LengthJitter = 0.075631
+AngleJitter = 11.288621
+AzimuthJitter = 0.0
+TrunkRadius = 0.21388504
+BranchRadiusTighteningFactor = 0.7499418
+Taper = 0.506418
+MinimumBranchRadius = 0.014229587
+RotationAngle = 327.85956
+
+[sub_resource type="Resource" id="Resource_vig6f"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-19.922852, 1.1454556, 44.543335)
+Normal = Vector3(0.019188931, 0.99978215, 0.008218047)
+Wind = Vector3(6.41383, -0.042791467, 4.0296993)
+Parameters = SubResource("Resource_3gk63")
+Genes = PackedFloat32Array(8.765409, 7, 0.7969497, 39.248123, 101.64624, -0.08096409, 0.07574674, 0, 4, 99999, 0.075631, 11.288621, 0, 0.21388504, 0.7499418, 0.506418, 0.014229587)
+
+[sub_resource type="Resource" id="Resource_sivge"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.146481
+LengthRatio = 0.79994893
+BranchAngle = 56.497047
+Divergence = 168.19102
+Tropism = 0.0033259392
+LeanStrength = 0.09481717
+LengthJitter = 0.0
+AngleJitter = 0.0
+AzimuthJitter = 24.491184
+TrunkRadius = 0.08459073
+BranchRadiusTighteningFactor = 0.6678655
+Taper = 0.59468114
+MinimumBranchRadius = 0.033626705
+RotationAngle = 1.725267
+
+[sub_resource type="Resource" id="Resource_is8gu"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-281.009, 0.670415, -81.227295)
+Normal = Vector3(-0.6306332, 0.7757962, 0.021024097)
+Wind = Vector3(9.477419, 2.1704037, -0.28546643)
+Parameters = SubResource("Resource_sivge")
+Genes = PackedFloat32Array(8.146481, 4, 0.79994893, 56.497047, 168.19102, 0.0033259392, 0.09481717, 0, 4, 99999, 0, 0, 24.491184, 0.08459073, 0.6678655, 0.59468114, 0.033626705)
+
+[sub_resource type="Resource" id="Resource_ixeuw"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 9.828995
+LengthRatio = 0.89161426
+BranchAngle = 51.57576
+Divergence = 277.949
+Tropism = -0.093104064
+LeanStrength = 0.09121769
+LengthJitter = 0.0853564
+AngleJitter = 10.122796
+AzimuthJitter = 27.228312
+TrunkRadius = 0.37977374
+BranchRadiusTighteningFactor = 0.85097516
+Taper = 0.7972367
+MinimumBranchRadius = 0.01886764
+RotationAngle = 7.3454947
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_nh45r"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-168.92181, -1.1929251, 216.2688)
+Normal = Vector3(-0.004263253, 0.9998814, 0.014802131)
+Wind = Vector3(9.046909, 0, -1.166238)
+Biome = 3
+Parameters = SubResource("Resource_ixeuw")
+Genes = PackedFloat32Array(9.828995, 4, 0.89161426, 51.57576, 277.949, -0.093104064, 0.09121769, 0, 4, 99999, 0.0853564, 10.122796, 27.228312, 0.37977374, 0.85097516, 0.7972367, 0.01886764)
+
+[sub_resource type="Resource" id="Resource_a76q3"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 7.743333
+LengthRatio = 0.8486932
+BranchAngle = 54.764233
+Divergence = 218.33739
+Tropism = -0.054417074
+LeanStrength = 0.13252623
+LengthJitter = 0.46537948
+AngleJitter = 7.933519
+AzimuthJitter = 7.5999575
+TrunkRadius = 0.33877593
+BranchRadiusTighteningFactor = 0.36429682
+Taper = 1.0
+MinimumBranchRadius = 0.014917643
+RotationAngle = 345.3878
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_j3nua"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(11.744507, 3.4148161, -323.18716)
+Normal = Vector3(0.22263718, 0.8538021, -0.4705898)
+Wind = Vector3(12.823972, -0.69363844, 3.3433158)
+Biome = 2
+Parameters = SubResource("Resource_a76q3")
+Genes = PackedFloat32Array(7.743333, 4, 0.8486932, 54.764233, 218.33739, -0.054417074, 0.13252623, 0, 4, 99999, 0.46537948, 7.933519, 7.5999575, 0.33877593, 0.36429682, 1, 0.014917643)
+
+[sub_resource type="Resource" id="Resource_dtley"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 7.13536
+LengthRatio = 0.9
+BranchAngle = 59.55909
+Divergence = 120.09287
+Tropism = 0.09787345
+LeanStrength = 0.18992624
+LengthJitter = 0.075668
+AngleJitter = 0.0
+AzimuthJitter = 2.8456514
+TrunkRadius = 0.1762062
+BranchRadiusTighteningFactor = 0.72748005
+Taper = 0.671367
+MinimumBranchRadius = 0.021611135
+RotationAngle = 359.47833
+
+[sub_resource type="Resource" id="Resource_te88a"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-18.278687, 1.252454, 32.01172)
+Normal = Vector3(0.01965857, 0.9997092, 0.0139625585)
+Wind = Vector3(18.991837, -0.041871846, 0.17292634)
+Parameters = SubResource("Resource_dtley")
+Genes = PackedFloat32Array(7.13536, 4, 0.9, 59.55909, 120.09287, 0.09787345, 0.18992624, 0, 4, 99999, 0.075668, 0, 2.8456514, 0.1762062, 0.72748005, 0.671367, 0.021611135)
+
+[sub_resource type="Resource" id="Resource_dokgv"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 6.7476277
+Segments = 5
+LengthRatio = 0.7747265
+BranchAngle = 44.519726
+Divergence = 100.806946
+Tropism = -0.013976634
+LeanStrength = 0.10960159
+LengthJitter = 0.0
+AngleJitter = 0.0
+AzimuthJitter = 10.245477
+TrunkRadius = 0.091299415
+BranchRadiusTighteningFactor = 0.66900474
+Taper = 0.8725936
+MinimumBranchRadius = 0.005
+RotationAngle = 355.3295
+
+[sub_resource type="Resource" id="Resource_tl0mt"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-98.17914, -0.18894032, 138.8753)
+Normal = Vector3(-0.09715363, 0.9901618, 0.10070127)
+Wind = Vector3(10.923765, 0.03765601, 0.89243805)
+Parameters = SubResource("Resource_dokgv")
+Genes = PackedFloat32Array(6.7476277, 5, 0.7747265, 44.519726, 100.806946, -0.013976634, 0.10960159, 0, 4, 99999, 0, 0, 10.245477, 0.091299415, 0.66900474, 0.8725936, 0.005)
+
+[sub_resource type="Resource" id="Resource_me8f5"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 6.93581
+LengthRatio = 0.8981746
+BranchAngle = 44.388824
+Divergence = 262.50983
+Tropism = 0.031675875
+LeanStrength = 0.07217107
+LengthJitter = 0.0054278374
+AngleJitter = 14.197558
+AzimuthJitter = 0.0
+TrunkRadius = 0.21683033
+BranchRadiusTighteningFactor = 0.85543793
+Taper = 0.8543971
+MinimumBranchRadius = 0.016467616
+RotationAngle = 19.85331
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_fil3a"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(46.42914, 4.7500114, -238.66144)
+Normal = Vector3(0.37676656, 0.86493933, -0.33155212)
+Wind = Vector3(6.7881594, -0.34490517, -2.4510245)
+Biome = 2
+Parameters = SubResource("Resource_me8f5")
+Genes = PackedFloat32Array(6.93581, 4, 0.8981746, 44.388824, 262.50983, 0.031675875, 0.07217107, 0, 4, 99999, 0.0054278374, 14.197558, 0, 0.21683033, 0.85543793, 0.8543971, 0.016467616)
+
+[sub_resource type="Resource" id="Resource_qv0sx"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.685215
+LengthRatio = 0.8757962
+BranchAngle = 65.840324
+Divergence = 235.3203
+Tropism = -0.23513159
+LeanStrength = 0.09535314
+LengthJitter = 0.0
+AngleJitter = 4.859776
+AzimuthJitter = 8.396109
+TrunkRadius = 0.24792366
+BranchRadiusTighteningFactor = 0.94101745
+Taper = 0.71972245
+MinimumBranchRadius = 0.031628143
+RotationAngle = 7.5593266
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_qiigc"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(99.94232, -4.252031, -254.32343)
+Normal = Vector3(0.34597534, 0.92494375, -0.15741692)
+Wind = Vector3(9.452445, 0, -1.2543964)
+Biome = 3
+Parameters = SubResource("Resource_qv0sx")
+Genes = PackedFloat32Array(8.685215, 4, 0.8757962, 65.840324, 235.3203, -0.23513159, 0.09535314, 0, 4, 99999, 0, 4.859776, 8.396109, 0.24792366, 0.94101745, 0.71972245, 0.031628143)
+
+[sub_resource type="Resource" id="Resource_f5swb"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 9.9563675
+LengthRatio = 0.7787899
+BranchAngle = 61.47903
+Divergence = 161.35785
+Tropism = 0.36836994
+LeanStrength = 0.092856854
+LengthJitter = 0.0
+AngleJitter = 6.225334
+AzimuthJitter = 19.33688
+TrunkRadius = 0.074379906
+BranchRadiusTighteningFactor = 0.78429276
+Taper = 0.6028875
+MinimumBranchRadius = 0.017849915
+RotationAngle = 3.4077332
+
+[sub_resource type="Resource" id="Resource_ah2xf"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-63.47882, -1.2509273, 169.0282)
+Normal = Vector3(-0.051419687, 0.99854183, 0.016437726)
+Wind = Vector3(9.269267, 0, -0.5519514)
+Parameters = SubResource("Resource_f5swb")
+Genes = PackedFloat32Array(9.9563675, 4, 0.7787899, 61.47903, 161.35785, 0.36836994, 0.092856854, 0, 4, 99999, 0, 6.225334, 19.33688, 0.074379906, 0.78429276, 0.6028875, 0.017849915)
+
+[sub_resource type="Resource" id="Resource_gvh0h"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.379606
+Segments = 5
+LengthRatio = 0.72416764
+BranchAngle = 58.361168
+Divergence = 102.76339
+Tropism = -0.09968364
+LeanStrength = 0.18155514
+LengthJitter = 0.04666752
+AngleJitter = 17.113457
+AzimuthJitter = 21.495049
+TrunkRadius = 0.08534397
+BranchRadiusTighteningFactor = 0.9767022
+Taper = 0.6088122
+MinimumBranchRadius = 0.042766623
+RotationAngle = 9.45839
+
+[sub_resource type="Resource" id="Resource_nscmt"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(136.95251, 4.185187, 46.2583)
+Normal = Vector3(0.03043512, 0.9992888, 0.022263419)
+Wind = Vector3(17.908693, -0.04708795, -2.983519)
+Parameters = SubResource("Resource_gvh0h")
+Genes = PackedFloat32Array(8.379606, 5, 0.72416764, 58.361168, 102.76339, -0.09968364, 0.18155514, 0, 4, 99999, 0.04666752, 17.113457, 21.495049, 0.08534397, 0.9767022, 0.6088122, 0.042766623)
+
+[sub_resource type="Resource" id="Resource_7y1ye"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 9.496257
+LengthRatio = 0.84340674
+BranchAngle = 54.133163
+Divergence = 81.01867
+Tropism = -0.07819638
+LeanStrength = 0.16352452
+LengthJitter = 0.18276626
+AngleJitter = 5.2411985
+AzimuthJitter = 44.88472
+TrunkRadius = 0.2238284
+BranchRadiusTighteningFactor = 0.63149637
+Taper = 0.6355998
+MinimumBranchRadius = 0.090558745
+RotationAngle = 336.9879
+
+[sub_resource type="Resource" id="Resource_iplxj"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(43.051025, 2.5501142, 106.9317)
+Normal = Vector3(-0.011661192, 0.9990723, 0.04145528)
+Wind = Vector3(15.051164, 0.021351049, 6.3925877)
+Parameters = SubResource("Resource_7y1ye")
+Genes = PackedFloat32Array(9.496257, 4, 0.84340674, 54.133163, 81.01867, -0.07819638, 0.16352452, 0, 4, 99999, 0.18276626, 5.2411985, 44.88472, 0.2238284, 0.63149637, 0.6355998, 0.090558745)
+
+[sub_resource type="Resource" id="Resource_1tg8h"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.556623
+LengthRatio = 0.7597994
+BranchAngle = 50.779285
+Divergence = 117.4103
+Tropism = 0.007170677
+LeanStrength = 0.1030082
+LengthJitter = 0.12378198
+AngleJitter = 0.0
+AzimuthJitter = 1.9263062
+TrunkRadius = 0.11904523
+BranchRadiusTighteningFactor = 0.6487162
+Taper = 0.76009977
+MinimumBranchRadius = 0.008992733
+RotationAngle = 1.411172
+
+[sub_resource type="Resource" id="Resource_bl6du"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-140.15295, -2.1944137, 56.79535)
+Normal = Vector3(-0.013901802, 0.9998865, 0.0057998276)
+Wind = Vector3(10.297696, 0, -0.25367942)
+Parameters = SubResource("Resource_1tg8h")
+Genes = PackedFloat32Array(8.556623, 4, 0.7597994, 50.779285, 117.4103, 0.007170677, 0.1030082, 0, 4, 99999, 0.12378198, 0, 1.9263062, 0.11904523, 0.6487162, 0.76009977, 0.008992733)
+
+[sub_resource type="Resource" id="Resource_m7ar5"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 7.946641
+Segments = 6
+LengthRatio = 0.9
+BranchAngle = 51.42288
+Divergence = 304.99988
+Tropism = 0.19735503
+LeanStrength = 0.049057405
+LengthJitter = 0.0
+AngleJitter = 10.64188
+AzimuthJitter = 16.796253
+TrunkRadius = 0.15412386
+BranchRadiusTighteningFactor = 0.80617964
+Taper = 0.43694615
+MinimumBranchRadius = 0.023945205
+RotationAngle = 358.43597
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_jf3ir"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-67.007996, 55.630867, -248.18713)
+Normal = Vector3(0.4144279, 0.66261554, -0.62385106)
+Wind = Vector3(4.903913, -0.9600863, 0.13389719)
+Biome = 2
+Parameters = SubResource("Resource_m7ar5")
+Genes = PackedFloat32Array(7.946641, 6, 0.9, 51.42288, 304.99988, 0.19735503, 0.049057405, 0, 4, 99999, 0, 10.64188, 16.796253, 0.15412386, 0.80617964, 0.43694615, 0.023945205)
+
+[sub_resource type="Resource" id="Resource_c7v00"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 7.6207576
+Segments = 5
+LengthRatio = 0.9
+BranchAngle = 52.33361
+Divergence = 293.2396
+Tropism = -0.123721
+LeanStrength = 0.10718951
+LengthJitter = 0.12782493
+AngleJitter = 8.808094
+AzimuthJitter = 10.985377
+TrunkRadius = 0.23694606
+BranchRadiusTighteningFactor = 0.8243977
+Taper = 0.5490607
+MinimumBranchRadius = 0.01220219
+RotationAngle = 7.1485105
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_tllcc"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-261.94238, -6.2630353, 258.64246)
+Normal = Vector3(-0.29430875, 0.8659287, -0.40441307)
+Wind = Vector3(10.6356325, 0, -1.3338835)
+Biome = 2
+Parameters = SubResource("Resource_c7v00")
+Genes = PackedFloat32Array(7.6207576, 5, 0.9, 52.33361, 293.2396, -0.123721, 0.10718951, 0, 4, 99999, 0.12782493, 8.808094, 10.985377, 0.23694606, 0.8243977, 0.5490607, 0.01220219)
+
+[sub_resource type="Resource" id="Resource_6owdm"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 5.308533
+LengthRatio = 0.8350888
+BranchAngle = 42.66227
+Divergence = 209.9502
+Tropism = -0.090938
+LeanStrength = 0.09415456
+LengthJitter = 0.2783425
+AngleJitter = 17.66912
+AzimuthJitter = 9.561861
+TrunkRadius = 0.29789355
+BranchRadiusTighteningFactor = 0.5465823
+Taper = 0.53452027
+MinimumBranchRadius = 0.024133388
+RotationAngle = 17.519894
+
+[sub_resource type="Resource" id="Resource_hv0hb"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-79.17084, 0.09510074, 144.96252)
+Normal = Vector3(-0.006730207, 0.99293435, 0.11847425)
+Wind = Vector3(8.978696, 0.00155479, -2.8343995)
+Parameters = SubResource("Resource_6owdm")
+Genes = PackedFloat32Array(5.308533, 4, 0.8350888, 42.66227, 209.9502, -0.090938, 0.09415456, 0, 4, 99999, 0.2783425, 17.66912, 9.561861, 0.29789355, 0.5465823, 0.53452027, 0.024133388)
+
+[sub_resource type="Resource" id="Resource_v872c"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 5.8550496
+Segments = 5
+LengthRatio = 0.8903773
+BranchAngle = 43.68225
+Divergence = 125.78896
+Tropism = -0.11529854
+LeanStrength = 0.06869631
+LengthJitter = 0.07439213
+AngleJitter = 5.312866
+AzimuthJitter = 27.961576
+TrunkRadius = 0.09348416
+BranchRadiusTighteningFactor = 0.87665355
+Taper = 0.8580505
+MinimumBranchRadius = 0.023456153
+RotationAngle = 316.46857
+
+[sub_resource type="Resource" id="Resource_6u5mq"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-154.7799, 1.1368573, -28.400146)
+Normal = Vector3(0.06520176, 0.9974788, -0.028014125)
+Wind = Vector3(4.980459, -0.12391096, 4.7314763)
+Parameters = SubResource("Resource_v872c")
+Genes = PackedFloat32Array(5.8550496, 5, 0.8903773, 43.68225, 125.78896, -0.11529854, 0.06869631, 0, 4, 99999, 0.07439213, 5.312866, 27.961576, 0.09348416, 0.87665355, 0.8580505, 0.023456153)
+
+[sub_resource type="Resource" id="Resource_x10lh"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 7.4004297
+LengthRatio = 0.8673762
+BranchAngle = 60.268482
+Divergence = 251.72705
+Tropism = 0.20068312
+LeanStrength = 0.2418203
+LengthJitter = 0.338454
+AngleJitter = 10.944706
+AzimuthJitter = 19.189396
+TrunkRadius = 0.20326118
+BranchRadiusTighteningFactor = 0.5484327
+Taper = 0.59752095
+MinimumBranchRadius = 0.03994822
+RotationAngle = 355.02402
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_20nw7"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-178.48785, 56.85561, -146.63715)
+Normal = Vector3(-0.63014114, 0.6307764, 0.45281708)
+Wind = Vector3(24.090893, 5.462589, 2.0975084)
+Biome = 2
+Parameters = SubResource("Resource_x10lh")
+Genes = PackedFloat32Array(7.4004297, 4, 0.8673762, 60.268482, 251.72705, 0.20068312, 0.2418203, 0, 4, 99999, 0.338454, 10.944706, 19.189396, 0.20326118, 0.5484327, 0.59752095, 0.03994822)
+
+[sub_resource type="Resource" id="Resource_6u6gv"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 9.248476
+LengthRatio = 0.8063364
+BranchAngle = 46.326355
+Divergence = 223.55296
+Tropism = 0.15710235
+LeanStrength = 0.09905653
+LengthJitter = 0.24650326
+AngleJitter = 0.0
+AzimuthJitter = 21.190462
+TrunkRadius = 0.19536881
+BranchRadiusTighteningFactor = 0.8220883
+Taper = 0.8558252
+MinimumBranchRadius = 0.03025854
+RotationAngle = 9.518463
+
+[sub_resource type="Resource" id="Resource_oq22j"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(195.94672, -1.0956182, -24.979797)
+Normal = Vector3(-0.008782734, 0.999931, -0.0078014713)
+Wind = Vector3(9.769276, 0, -1.6380525)
+Parameters = SubResource("Resource_6u6gv")
+Genes = PackedFloat32Array(9.248476, 4, 0.8063364, 46.326355, 223.55296, 0.15710235, 0.09905653, 0, 4, 99999, 0.24650326, 0, 21.190462, 0.19536881, 0.8220883, 0.8558252, 0.03025854)
+
+[sub_resource type="Resource" id="Resource_453t4"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 6.069248
+LengthRatio = 0.79358053
+BranchAngle = 67.459435
+Divergence = 195.58269
+Tropism = -0.13695031
+LeanStrength = 0.026340595
+LengthJitter = 0.31950793
+AngleJitter = 5.495004
+AzimuthJitter = 18.250587
+TrunkRadius = 0.13014714
+BranchRadiusTighteningFactor = 0.95018846
+Taper = 0.678566
+MinimumBranchRadius = 0.018738754
+RotationAngle = 350.66794
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_gayu6"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-90.02985, 57.349957, -189.62646)
+Normal = Vector3(0.22741152, 0.97129303, 0.06981317)
+Wind = Vector3(2.599198, -0.19135189, 0.4271288)
+Biome = 2
+Parameters = SubResource("Resource_453t4")
+Genes = PackedFloat32Array(6.069248, 4, 0.79358053, 67.459435, 195.58269, -0.13695031, 0.026340595, 0, 4, 99999, 0.31950793, 5.495004, 18.250587, 0.13014714, 0.95018846, 0.678566, 0.018738754)
+
+[sub_resource type="Resource" id="Resource_xcvo7"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 9.116911
+LengthRatio = 0.9
+BranchAngle = 47.41994
+Divergence = 222.12321
+Tropism = -0.0022425354
+LeanStrength = 0.13398439
+LengthJitter = 0.094291314
+AngleJitter = 4.227917
+AzimuthJitter = 21.364733
+TrunkRadius = 0.10376352
+BranchRadiusTighteningFactor = 0.8030997
+Taper = 0.9239465
+MinimumBranchRadius = 0.07953816
+RotationAngle = 325.75177
+
+[sub_resource type="Resource" id="Resource_vf2ev"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(41.676514, 3.580741, -3.2734985)
+Normal = Vector3(-0.091372065, 0.9758439, 0.1984435)
+Wind = Vector3(11.075243, 0.23132765, 7.5403666)
+Parameters = SubResource("Resource_xcvo7")
+Genes = PackedFloat32Array(9.116911, 4, 0.9, 47.41994, 222.12321, -0.0022425354, 0.13398439, 0, 4, 99999, 0.094291314, 4.227917, 21.364733, 0.10376352, 0.8030997, 0.9239465, 0.07953816)
+
+[sub_resource type="Resource" id="Resource_3i65d"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 10.109491
+Segments = 6
+LengthRatio = 0.69428277
+BranchAngle = 47.356075
+Divergence = 336.87567
+Tropism = -0.13812304
+LeanStrength = 0.11855828
+LengthJitter = 0.2013557
+AngleJitter = 2.7304382
+AzimuthJitter = 30.442745
+TrunkRadius = 0.19719169
+BranchRadiusTighteningFactor = 0.91378826
+Taper = 0.67557186
+MinimumBranchRadius = 0.009659499
+RotationAngle = 20.802671
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_kmmom"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-118.44702, 106.3683, -188.85474)
+Normal = Vector3(0.93147737, 0.3017384, 0.20323351)
+Wind = Vector3(11.082936, -6.0880637, -4.2106037)
+Biome = 2
+Parameters = SubResource("Resource_3i65d")
+Genes = PackedFloat32Array(10.109491, 6, 0.69428277, 47.356075, 336.87567, -0.13812304, 0.11855828, 0, 4, 99999, 0.2013557, 2.7304382, 30.442745, 0.19719169, 0.91378826, 0.67557186, 0.009659499)
+
+[sub_resource type="Resource" id="Resource_ot0tk"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.263058
+LengthRatio = 0.8656012
+BranchAngle = 42.49337
+Divergence = 134.54303
+Tropism = 0.15775144
+LeanStrength = 0.21855034
+LengthJitter = 0.26630852
+AngleJitter = 0.0
+AzimuthJitter = 25.993483
+TrunkRadius = 0.16193654
+BranchRadiusTighteningFactor = 0.61410326
+Taper = 0.6049578
+MinimumBranchRadius = 0.024806827
+RotationAngle = 351.3423
+
+[sub_resource type="Resource" id="Resource_rh7cq"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-205.03809, 7.974369, -77.21796)
+Normal = Vector3(-0.44435573, 0.87615496, -0.18681657)
+Wind = Vector3(21.606, 1.3965861, 3.289865)
+Parameters = SubResource("Resource_ot0tk")
+Genes = PackedFloat32Array(8.263058, 4, 0.8656012, 42.49337, 134.54303, 0.15775144, 0.21855034, 0, 4, 99999, 0.26630852, 0, 25.993483, 0.16193654, 0.61410326, 0.6049578, 0.024806827)
+
+[sub_resource type="Resource" id="Resource_0t3ex"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.835413
+Segments = 3
+LengthRatio = 0.9
+BranchAngle = 59.963844
+Divergence = 174.63301
+Tropism = 0.1375711
+LeanStrength = 0.09841161
+LengthJitter = 0.0
+AngleJitter = 3.284204
+AzimuthJitter = 17.481482
+TrunkRadius = 0.2244017
+BranchRadiusTighteningFactor = 0.97804844
+Taper = 0.87216955
+MinimumBranchRadius = 0.041314356
+RotationAngle = 5.406659
+
+[sub_resource type="Resource" id="Resource_nhqco"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-288.2463, -8.874924, 30.237183)
+Normal = Vector3(0.05590608, 0.9759479, -0.21071361)
+Wind = Vector3(9.797379, 0, -0.9272738)
+Parameters = SubResource("Resource_0t3ex")
+Genes = PackedFloat32Array(8.835413, 3, 0.9, 59.963844, 174.63301, 0.1375711, 0.09841161, 0, 4, 99999, 0, 3.284204, 17.481482, 0.2244017, 0.97804844, 0.87216955, 0.041314356)
+
+[sub_resource type="Resource" id="Resource_7e4fr"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 6.2129135
+Segments = 5
+LengthRatio = 0.74256575
+BranchAngle = 58.084824
+Divergence = 274.46133
+Tropism = 0.05956608
+LeanStrength = 0.058161166
+LengthJitter = 0.0
+AngleJitter = 17.475609
+AzimuthJitter = 22.667019
+TrunkRadius = 0.17385468
+BranchRadiusTighteningFactor = 0.86428356
+Taper = 0.82897794
+MinimumBranchRadius = 0.015706748
+RotationAngle = 10.088368
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_yrqbc"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-76.04114, 12.485959, -299.50385)
+Normal = Vector3(0.17276923, 0.576734, -0.7984539)
+Wind = Vector3(5.7261925, -1.0018785, -1.0187908)
+Biome = 2
+Parameters = SubResource("Resource_7e4fr")
+Genes = PackedFloat32Array(6.2129135, 5, 0.74256575, 58.084824, 274.46133, 0.05956608, 0.058161166, 0, 4, 99999, 0, 17.475609, 22.667019, 0.17385468, 0.86428356, 0.82897794, 0.015706748)
+
+[sub_resource type="Resource" id="Resource_2niy0"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 6.1646566
+Segments = 6
+LengthRatio = 0.86180735
+BranchAngle = 60.895706
+Divergence = 89.067245
+Tropism = 0.12340605
+LeanStrength = 0.088475384
+LengthJitter = 0.31919122
+AngleJitter = 5.206504
+AzimuthJitter = 0.0
+TrunkRadius = 0.19453149
+BranchRadiusTighteningFactor = 0.6839664
+Taper = 0.49790686
+MinimumBranchRadius = 0.005
+RotationAngle = 5.6047244
+
+[sub_resource type="Resource" id="Resource_ksi0h"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(134.16333, 1.2093468, -80.24335)
+Normal = Vector3(0.09575645, 0.99496776, -0.029492464)
+Wind = Vector3(8.805242, -0.15476708, -0.8640945)
+Parameters = SubResource("Resource_2niy0")
+Genes = PackedFloat32Array(6.1646566, 6, 0.86180735, 60.895706, 89.067245, 0.12340605, 0.088475384, 0, 4, 99999, 0.31919122, 5.206504, 0, 0.19453149, 0.6839664, 0.49790686, 0.005)
+
+[sub_resource type="Resource" id="Resource_5wctr"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.961473
+Segments = 6
+LengthRatio = 0.79551756
+BranchAngle = 43.024372
+Divergence = 114.67727
+Tropism = -0.07783538
+LeanStrength = 0.093603574
+LengthJitter = 0.08329508
+AngleJitter = 6.050821
+AzimuthJitter = 6.0833364
+TrunkRadius = 0.37696797
+BranchRadiusTighteningFactor = 0.9169483
+Taper = 0.62236553
+MinimumBranchRadius = 0.011756643
+RotationAngle = 1.7906395
+
+[sub_resource type="Resource" id="Resource_20v78"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-122.85779, -0.6420953, 220.01965)
+Normal = Vector3(-0.016314764, 0.9992017, -0.036467653)
+Wind = Vector3(9.355786, 0, -0.29248747)
+Parameters = SubResource("Resource_5wctr")
+Genes = PackedFloat32Array(8.961473, 6, 0.79551756, 43.024372, 114.67727, -0.07783538, 0.093603574, 0, 4, 99999, 0.08329508, 6.050821, 6.0833364, 0.37696797, 0.9169483, 0.62236553, 0.011756643)
+
+[sub_resource type="Resource" id="Resource_eusoy"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 7.655682
+LengthRatio = 0.8923645
+BranchAngle = 51.70999
+Divergence = 135.632
+Tropism = -0.047502697
+LeanStrength = 0.09543559
+LengthJitter = 0.0
+AngleJitter = 1.9541779
+AzimuthJitter = 12.03417
+TrunkRadius = 0.05256255
+BranchRadiusTighteningFactor = 0.43996602
+Taper = 0.7525822
+MinimumBranchRadius = 0.010153502
+RotationAngle = 9.652182
+
+[sub_resource type="Resource" id="Resource_fiwdt"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(146.3515, 1.3609701, -6.2228394)
+Normal = Vector3(0.099166535, 0.98989326, -0.101377115)
+Wind = Vector3(9.408458, -0.21617594, -1.6001366)
+Parameters = SubResource("Resource_eusoy")
+Genes = PackedFloat32Array(7.655682, 4, 0.8923645, 51.70999, 135.632, -0.047502697, 0.09543559, 0, 4, 99999, 0, 1.9541779, 12.03417, 0.05256255, 0.43996602, 0.7525822, 0.010153502)
+
+[sub_resource type="Resource" id="Resource_6yoxv"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.077215
+LengthRatio = 0.9
+BranchAngle = 56.872364
+Divergence = 183.16792
+Tropism = 0.20529372
+LeanStrength = 0.15907271
+LengthJitter = 0.0
+AngleJitter = 9.178226
+AzimuthJitter = 10.20032
+TrunkRadius = 0.04782982
+BranchRadiusTighteningFactor = 0.33284009
+Taper = 0.64868575
+MinimumBranchRadius = 0.011621358
+RotationAngle = 0.6884168
+
+[sub_resource type="Resource" id="Resource_ktglh"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-238.51538, 5.3527746, -200.23236)
+Normal = Vector3(-0.31914663, 0.8089325, -0.49373436)
+Wind = Vector3(15.906123, 1.159689, -0.19112349)
+Parameters = SubResource("Resource_6yoxv")
+Genes = PackedFloat32Array(8.077215, 4, 0.9, 56.872364, 183.16792, 0.20529372, 0.15907271, 0, 4, 99999, 0, 9.178226, 10.20032, 0.04782982, 0.33284009, 0.64868575, 0.011621358)
+
+[sub_resource type="Resource" id="Resource_8b4jo"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.305322
+Segments = 3
+LengthRatio = 0.7930316
+BranchAngle = 52.439007
+Divergence = 337.66324
+Tropism = -0.23757505
+LeanStrength = 0.22764806
+LengthJitter = 0.0813527
+AngleJitter = 4.1173077
+AzimuthJitter = 21.609875
+TrunkRadius = 0.35262132
+BranchRadiusTighteningFactor = 0.9038298
+Taper = 0.9805518
+MinimumBranchRadius = 0.0051345145
+RotationAngle = 8.168365
+VoxelSize = 0.02
+BlendRadius = 0.03
+
+[sub_resource type="Resource" id="Resource_nwlma"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-175.19794, 9.444489, -278.31546)
+Normal = Vector3(-0.3780375, 0.5768535, -0.7241047)
+Wind = Vector3(22.533855, 2.4797332, -3.2344787)
+Biome = 2
+Parameters = SubResource("Resource_8b4jo")
+Genes = PackedFloat32Array(8.305322, 3, 0.7930316, 52.439007, 337.66324, -0.23757505, 0.22764806, 0, 4, 99999, 0.0813527, 4.1173077, 21.609875, 0.35262132, 0.9038298, 0.9805518, 0.0051345145)
+
+[sub_resource type="Resource" id="Resource_xlm5g"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 6.2078676
+LengthRatio = 0.9
+BranchAngle = 40.371517
+Divergence = 211.39973
+Tropism = -0.09573242
+LeanStrength = 0.13143986
+LengthJitter = 0.019320514
+AngleJitter = 10.263682
+AzimuthJitter = 18.968977
+TrunkRadius = 0.13505858
+BranchRadiusTighteningFactor = 0.5717807
+Taper = 0.882817
+MinimumBranchRadius = 0.005
+RotationAngle = 40.967995
+
+[sub_resource type="Resource" id="Resource_4n21g"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(177.56427, 1.7281837, 21.142944)
+Normal = Vector3(0.086037025, 0.9949214, -0.05224038)
+Wind = Vector3(9.924708, -0.18208514, -8.617688)
+Parameters = SubResource("Resource_xlm5g")
+Genes = PackedFloat32Array(6.2078676, 4, 0.9, 40.371517, 211.39973, -0.09573242, 0.13143986, 0, 4, 99999, 0.019320514, 10.263682, 18.968977, 0.13505858, 0.5717807, 0.882817, 0.005)
+
+[sub_resource type="Resource" id="Resource_yyi4i"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.280946
+LengthRatio = 0.84006304
+BranchAngle = 42.682457
+Divergence = 168.13388
+Tropism = 0.10687244
+LeanStrength = 0.14630531
+LengthJitter = 0.029174551
+AngleJitter = 0.045383647
+AzimuthJitter = 11.3825
+TrunkRadius = 0.37015408
+BranchRadiusTighteningFactor = 0.78406316
+Taper = 0.7853019
+MinimumBranchRadius = 0.0323049
+RotationAngle = 5.3038864
+
+[sub_resource type="Resource" id="Resource_w07qi"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(16.214233, 1.8354468, 15.741882)
+Normal = Vector3(-0.027766528, 0.99920434, 0.02862987)
+Wind = Vector3(14.567888, 0.06635095, -1.3524188)
+Parameters = SubResource("Resource_yyi4i")
+Genes = PackedFloat32Array(8.280946, 4, 0.84006304, 42.682457, 168.13388, 0.10687244, 0.14630531, 0, 4, 99999, 0.029174551, 0.045383647, 11.3825, 0.37015408, 0.78406316, 0.7853019, 0.0323049)
+
+[sub_resource type="Resource" id="Resource_diydx"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 9.697185
+LengthRatio = 0.9
+BranchAngle = 72.1601
+Divergence = 105.82866
+Tropism = 0.10907853
+LeanStrength = 0.108794674
+LengthJitter = 0.13858962
+AngleJitter = 1.1494429
+AzimuthJitter = 15.662435
+TrunkRadius = 0.19612348
+BranchRadiusTighteningFactor = 0.767546
+Taper = 0.7625479
+MinimumBranchRadius = 0.012631351
+RotationAngle = 2.6290793
+
+[sub_resource type="Resource" id="Resource_j34ip"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-164.9812, -0.24438822, 42.118713)
+Normal = Vector3(0.087395675, 0.9905059, 0.106114194)
+Wind = Vector3(10.868016, 0, -0.4990411)
+Parameters = SubResource("Resource_diydx")
+Genes = PackedFloat32Array(9.697185, 4, 0.9, 72.1601, 105.82866, 0.10907853, 0.108794674, 0, 4, 99999, 0.13858962, 1.1494429, 15.662435, 0.19612348, 0.767546, 0.7625479, 0.012631351)
+
+[sub_resource type="Resource" id="Resource_tui6v"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.7270355
+Segments = 6
+LengthRatio = 0.8710385
+BranchAngle = 56.280514
+Divergence = 141.62791
+Tropism = 0.018348455
+LeanStrength = 0.10728502
+LengthJitter = 0.0
+AngleJitter = 0.0
+AzimuthJitter = 8.976714
+TrunkRadius = 0.16493559
+BranchRadiusTighteningFactor = 0.77855814
+Taper = 0.61177313
+MinimumBranchRadius = 0.0131797865
+RotationAngle = 9.269971
+
+[sub_resource type="Resource" id="Resource_dfpal"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-224.72021, -3.9302974, 149.37299)
+Normal = Vector3(-0.052672565, 0.9957867, 0.075062014)
+Wind = Vector3(10.588391, 0, -1.7282178)
+Parameters = SubResource("Resource_tui6v")
+Genes = PackedFloat32Array(8.7270355, 6, 0.8710385, 56.280514, 141.62791, 0.018348455, 0.10728502, 0, 4, 99999, 0, 0, 8.976714, 0.16493559, 0.77855814, 0.61177313, 0.0131797865)
+
+[sub_resource type="Resource" id="Resource_sqk0x"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 12.0
+Segments = 5
+LengthRatio = 0.82509834
+LeanStrength = 0.10595175
+AngleJitter = 0.74042976
+AzimuthJitter = 0.0
+TrunkRadius = 0.13516785
+Taper = 0.378962
+MinimumBranchRadius = 0.0075062355
+RotationAngle = 1.4403496
+
+[sub_resource type="Resource" id="Resource_ieky6"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-173.76697, -2.321647, 82.400085)
+Normal = Vector3(0.0657179, 0.99780756, 0.007834744)
+Wind = Vector3(10.591827, 0, -0.26632237)
+Parameters = SubResource("Resource_sqk0x")
+Genes = PackedFloat32Array(12, 5, 0.82509834, 45, 137.5, 0.1, 0.10595175, 0, 4, 99999, 0.1, 0.74042976, 0, 0.13516785, 0.65, 0.378962, 0.0075062355)
+
+[sub_resource type="Resource" id="Resource_qw0ki"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 8.622963
+Segments = 6
+LengthRatio = 0.8807199
+BranchAngle = 50.955574
+Divergence = 228.20343
+Tropism = -0.16349322
+LeanStrength = 0.100884095
+LengthJitter = 0.1480501
+AngleJitter = 0.12375679
+AzimuthJitter = 29.895184
+TrunkRadius = 0.21472846
+BranchRadiusTighteningFactor = 0.4606474
+Taper = 0.52452415
+MinimumBranchRadius = 0.005
+RotationAngle = 3.1337633
+
+[sub_resource type="Resource" id="Resource_eilbh"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-136.65155, -2.9630218, 120.101685)
+Normal = Vector3(0.0030465422, 0.9977843, 0.06646275)
+Wind = Vector3(10.073323, 0, -0.5515053)
+Parameters = SubResource("Resource_qw0ki")
+Genes = PackedFloat32Array(8.622963, 6, 0.8807199, 50.955574, 228.20343, -0.16349322, 0.100884095, 0, 4, 99999, 0.1480501, 0.12375679, 29.895184, 0.21472846, 0.4606474, 0.52452415, 0.005)
+
+[sub_resource type="Resource" id="Resource_esfio"]
+script = ExtResource("2_g1opv")
+RandomSeed = 99999
+TrunkLength = 9.420841
+Segments = 5
+LengthRatio = 0.84295505
+BranchAngle = 79.55825
+Divergence = 98.4609
+Tropism = -0.054406732
+LeanStrength = 0.17462793
+LengthJitter = 0.18848166
+AngleJitter = 3.8830662
+AzimuthJitter = 0.0
+TrunkRadius = 0.10555512
+BranchRadiusTighteningFactor = 0.65574074
+Taper = 0.8235996
+MinimumBranchRadius = 0.0072596697
+RotationAngle = 0.49987775
+
+[sub_resource type="Resource" id="Resource_dkks1"]
+script = ExtResource("1_kwfn3")
+Position = Vector3(-61.932495, 1.1174402, 120.63818)
+Normal = Vector3(0.015769476, 0.9997124, -0.018067766)
+Wind = Vector3(17.462128, -0.035094883, -0.15235242)
+Parameters = SubResource("Resource_esfio")
+Genes = PackedFloat32Array(9.420841, 5, 0.84295505, 79.55825, 98.4609, -0.054406732, 0.17462793, 0, 4, 99999, 0.18848166, 3.8830662, 0, 0.10555512, 0.65574074, 0.8235996, 0.0072596697)
+
+[resource]
+script = ExtResource("3_bxpib")
+PlacementSeed = 2
+Trees = Array[ExtResource("1_kwfn3")]([SubResource("Resource_g1opv"), SubResource("Resource_3nvmg"), SubResource("Resource_7186e"), SubResource("Resource_2y1ad"), SubResource("Resource_rtt51"), SubResource("Resource_ru60f"), SubResource("Resource_hnfyh"), SubResource("Resource_qyguy"), SubResource("Resource_ri5b3"), SubResource("Resource_yb357"), SubResource("Resource_288at"), SubResource("Resource_xkllg"), SubResource("Resource_wsxgu"), SubResource("Resource_v017f"), SubResource("Resource_vig6f"), SubResource("Resource_is8gu"), SubResource("Resource_nh45r"), SubResource("Resource_j3nua"), SubResource("Resource_te88a"), SubResource("Resource_tl0mt"), SubResource("Resource_fil3a"), SubResource("Resource_qiigc"), SubResource("Resource_ah2xf"), SubResource("Resource_nscmt"), SubResource("Resource_iplxj"), SubResource("Resource_bl6du"), SubResource("Resource_jf3ir"), SubResource("Resource_tllcc"), SubResource("Resource_hv0hb"), SubResource("Resource_6u5mq"), SubResource("Resource_20nw7"), SubResource("Resource_oq22j"), SubResource("Resource_gayu6"), SubResource("Resource_vf2ev"), SubResource("Resource_kmmom"), SubResource("Resource_rh7cq"), SubResource("Resource_nhqco"), SubResource("Resource_yrqbc"), SubResource("Resource_ksi0h"), SubResource("Resource_20v78"), SubResource("Resource_fiwdt"), SubResource("Resource_ktglh"), SubResource("Resource_nwlma"), SubResource("Resource_4n21g"), SubResource("Resource_w07qi"), SubResource("Resource_j34ip"), SubResource("Resource_dfpal"), SubResource("Resource_ieky6"), SubResource("Resource_eilbh"), SubResource("Resource_dkks1")])

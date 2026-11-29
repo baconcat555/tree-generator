@@ -8,11 +8,39 @@ public static class SolidTreeMesher
     // Godot treats clockwise triangles as front-facing. If the tree looks inside-out, flip this.
     private const bool FlipWinding = false;
 
-    public static ArrayMesh Generate(List<TreeGenerator.BranchSegment> branches, TreeParameters parameters)
-    {
-        ArrayMesh mesh = new();
-        if (branches.Count == 0)
-            return mesh;
+public sealed class MeshArrays
+{
+    public Vector3[] Vertices;
+    public Vector3[] Normals;
+    public int[] Indices;
+}
+
+// Same as before: builds and returns an ArrayMesh (main thread).
+public static ArrayMesh Generate(List<TreeGenerator.BranchSegment> branches, TreeParameters parameters)
+    => ToMesh(BuildArrays(branches, parameters));
+
+// Turns computed arrays into an ArrayMesh. Call on the main thread.
+public static ArrayMesh ToMesh(MeshArrays data)
+{
+    ArrayMesh mesh = new();
+    if (data == null)
+        return mesh;
+
+    var arrays = new Godot.Collections.Array();
+    arrays.Resize((int)Mesh.ArrayType.Max);
+    arrays[(int)Mesh.ArrayType.Vertex] = data.Vertices;
+    arrays[(int)Mesh.ArrayType.Normal] = data.Normals;
+    arrays[(int)Mesh.ArrayType.Index] = data.Indices;
+    mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+    return mesh;
+}
+
+// All the heavy math, with no Godot objects, so it is safe to run on worker threads.
+// Returns null if there is nothing to mesh.
+public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches, TreeParameters parameters)
+{
+    if (branches.Count == 0)
+        return null;
 
         float voxel = Mathf.Max(parameters.VoxelSize, 0.005f);
         float blend = Mathf.Max(parameters.BlendRadius, 0f);
@@ -276,15 +304,14 @@ public static class SolidTreeMesher
         }
 
         if (indices.Count == 0)
-            return mesh;
+            return null;
 
-        var arrays = new Godot.Collections.Array();
-        arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
-        arrays[(int)Mesh.ArrayType.Normal] = normals.ToArray();
-        arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        return mesh;
+        return new MeshArrays
+        {
+            Vertices = vertices.ToArray(),
+            Normals = normals.ToArray(),
+            Indices = indices.ToArray()
+        };
     }
 
     // Vertex index of the cell offset (du, dw) from a grid point in the (u, w) plane.

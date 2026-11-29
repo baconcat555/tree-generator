@@ -170,9 +170,6 @@ public partial class TreeParameters : Resource
         new("LeanStrength", "Bending",     0f,    0.5f,   false, p => p.LeanStrength, (p, v) => p.LeanStrength = v),
         new("LeanAzimuth",  "Bending",     0f,    360f,   false, p => p.LeanAzimuth,  (p, v) => p.LeanAzimuth = v),
 
-        // Orientation (defaults to 0)
-        new("RotationAngle", "Orientation", 0f,   360f,   false, p => p.RotationAngle, (p, v) => p.RotationAngle = v),
-
         // General
         new("Iterations",   "General",     1f,    6f,     true,  p => p.Iterations,   (p, v) => p.Iterations = (int)v),
         new("RandomSeed",   "General",     0f,    99999f, true,  p => p.RandomSeed,   (p, v) => p.RandomSeed = (int)v),

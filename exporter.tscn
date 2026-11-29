@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://na2bu5rdb5xn"]
+
+[ext_resource type="Script" uid="uid://7eu4nca7u6up" path="res://TreeStlExporter.cs" id="1_8i85e"]
+[ext_resource type="Resource" uid="uid://c618s7cg2hp76" path="res://Trees/Exported/Swamp_002.tres" id="2_t7qsa"]
+
+[node name="Node3D" type="Node3D" unique_id=454460466]
+script = ExtResource("1_8i85e")
+TreeResource = ExtResource("2_t7qsa")
+OutputPath = "D:/Documents/tree-generator/Output.stl"
+ThickenMm = 2.0
