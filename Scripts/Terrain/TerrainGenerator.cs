@@ -40,6 +40,11 @@ public partial class TerrainGenerator : Node3D
     [Export] public string MeshSavePath = "res://island_mesh.res"; // .res or .tres
     [Export] public int MeshLod = 1;                 // 0 = full detail (huge), 1 = half resolution, 2 = quarter...
 
+    [ExportGroup("Save Biome Map")]
+    [Export] public string BiomeMapSavePath = "res://Resources/BiomeMapData.tres";
+    [Export] public int BiomeMapResolution = 256;    // grid cells per side of the saved map
+    [Export] public bool AutoSaveBiomeMap = true;    // save after Generate (editor only)
+
     [ExportGroup("Mountains")]
     [Export] public float MountainFalloff = 1.5f;      // how fast mountains shrink toward the biome edge (higher = tall only near the center)
     [Export] public float MountainDetail = 4f;         // small-scale noise on mountains
@@ -50,7 +55,7 @@ public partial class TerrainGenerator : Node3D
 
     [ExportGroup("Erosion")]
     [Export] public int ErosionIterations = 25;   // 0 disables erosion
-    [Export] public float Talus = 2f;           // max height difference per cell before material slides
+    [Export] public float Talus = 2f;             // max height difference per cell before material slides
     [Export] public int HeightSmoothing = 2;      // blur radius applied to heights after erosion (0 = off)
     [Export] public float ErosionRate = 0.5f;     // 0..1, how much excess moves per iteration
 
@@ -65,6 +70,7 @@ public partial class TerrainGenerator : Node3D
     [Export] public float SandBlendRange = 6f;    // height range over which sand fades into swamp
     [Export] public int ColorBlurRadius = 2;      // smooths jagged color edges (0 = off)
 
+    // Internal generator biomes (the four that get placed on the map)
     enum Biome { Desert, Plains, Mountain, Swamp }
 
     const int HeightPointsNear = 10;   // your `voronoi`
@@ -72,6 +78,11 @@ public partial class TerrainGenerator : Node3D
     const int BlendCount = 3;          // how many nearby biomes are blended
 
     Node3D _terrain;
+
+    // Per-pixel biome info captured during GenerateMaps (used by SaveBiomeMap)
+    byte[] _biomeIds;       // imgSize * imgSize, values are BiomeType
+    byte[] _biomeWeights;   // imgSize * imgSize * 4 (Desert, Plains, Mountain, Swamp)
+    int _biomeImgSize;
 
     // Buttons shown in the Inspector (Godot 4.4+)
     [ExportToolButton("Generate Terrain")]
@@ -85,6 +96,13 @@ public partial class TerrainGenerator : Node3D
 
     [ExportToolButton("Save Mesh")]
     public Callable SaveMeshButton => Callable.From(SaveMesh);
+
+    [ExportToolButton("Save Biome Map")]
+    public Callable SaveBiomeMapButton => Callable.From(SaveBiomeMap);
+
+    // ---------------------------------------------------------
+    // LIFECYCLE
+    // ---------------------------------------------------------
 
     public override void _Ready()
     {
@@ -114,6 +132,10 @@ public partial class TerrainGenerator : Node3D
         var sw = System.Diagnostics.Stopwatch.StartNew();
         _terrain = CreateTerrain();
         GD.Print($"Terrain generated in {sw.ElapsedMilliseconds} ms");
+
+        // Only write to res:// from the editor
+        if (AutoSaveBiomeMap && Engine.IsEditorHint())
+            SaveBiomeMap();
     }
 
     public void ClearTerrain()
@@ -129,6 +151,10 @@ public partial class TerrainGenerator : Node3D
         }
         _terrain = null;
     }
+
+    // ---------------------------------------------------------
+    // SAVING
+    // ---------------------------------------------------------
 
     public void SaveMesh()
     {
@@ -150,6 +176,69 @@ public partial class TerrainGenerator : Node3D
         if (err == Error.Ok) GD.Print($"Saved mesh to {MeshSavePath}");
         else GD.PushError($"Failed to save mesh: {err}");
     }
+
+    public void SaveBiomeMap()
+    {
+        if (_biomeIds == null || _biomeImgSize < 2)
+        {
+            GD.PushWarning("Generate the terrain first, then save the biome map.");
+            return;
+        }
+
+        int res = Mathf.Max(BiomeMapResolution, 2);
+        int imgSize = _biomeImgSize;
+
+        // Same area the terrain image was imported over (pixel i sits at world imgOrigin + i)
+        Vector2 origin = new Vector2(-imgSize / 2f, -imgSize / 2f);
+        Vector2 size = new Vector2(imgSize - 1, imgSize - 1);
+
+        var biomes = new byte[res * res];
+        var weights = new byte[res * res * 4];
+
+        for (int z = 0; z < res; z++)
+        {
+            int pz = Mathf.Clamp(Mathf.RoundToInt(z * (imgSize - 1f) / (res - 1f)), 0, imgSize - 1);
+
+            for (int x = 0; x < res; x++)
+            {
+                int px = Mathf.Clamp(Mathf.RoundToInt(x * (imgSize - 1f) / (res - 1f)), 0, imgSize - 1);
+
+                int src = pz * imgSize + px;
+                int dst = z * res + x;
+
+                biomes[dst] = _biomeIds[src];
+                for (int c = 0; c < 4; c++)
+                    weights[dst * 4 + c] = _biomeWeights[src * 4 + c];
+            }
+        }
+
+        BiomeMapData data = null;
+        if (ResourceLoader.Exists(BiomeMapSavePath))
+            data = ResourceLoader.Load<BiomeMapData>(BiomeMapSavePath);
+
+        bool isNew = data == null;
+        if (isNew)
+            data = new BiomeMapData();
+
+        data.Resolution = res;
+        data.MapOrigin = origin;
+        data.MapSize = size;
+        data.Biomes = biomes;
+        data.Weights = weights;
+
+        if (!isNew)
+            data.EmitChanged();
+
+        Error err = ResourceSaver.Save(data, BiomeMapSavePath);
+        if (err == Error.Ok)
+            GD.Print($"Biome map saved. Seed: {Seed}, Resolution: {res}, Path: {BiomeMapSavePath}");
+        else
+            GD.PushError($"Failed to save biome map to {BiomeMapSavePath}: {err}");
+    }
+
+    // ---------------------------------------------------------
+    // TERRAIN CREATION
+    // ---------------------------------------------------------
 
     Node3D CreateTerrain()
     {
@@ -213,6 +302,10 @@ public partial class TerrainGenerator : Node3D
         return terrain;
     }
 
+    // ---------------------------------------------------------
+    // BIOME HELPERS
+    // ---------------------------------------------------------
+
     // Height contribution of one biome type, before the border multiplier
     float BiomeHeight(Biome b, float near10, float near40, float ridges)
     {
@@ -234,6 +327,24 @@ public partial class TerrainGenerator : Node3D
             default:             return OtherRoughness * (0.3f + m);
         }
     }
+
+    Color BiomeColor(Biome b, float heightHere)
+    {
+        switch (b)
+        {
+            case Biome.Desert:   return DesertColor;
+            case Biome.Mountain: return MountainColor;
+            case Biome.Swamp:
+                // Smooth fade from sand (at -10 and below) to swamp green
+                float t = Mathf.SmoothStep(-10f, -10f + SandBlendRange, heightHere);
+                return SandColor.Lerp(SwampColor, t);
+            default:             return PlainsColor;
+        }
+    }
+
+    // ---------------------------------------------------------
+    // NOISE HELPERS
+    // ---------------------------------------------------------
 
     // Hash a grid cell to a float in [0,1)
     static float Hash01(int x, int y, int seed)
@@ -287,52 +398,9 @@ public partial class TerrainGenerator : Node3D
         return sum * MountainRidgeHeight;
     }
 
-    // Box blur on the RGBA8 color buffer (alpha untouched), horizontal then vertical
-    static void BlurColors(byte[] c, int size, int radius)
-    {
-        if (radius <= 0) return;
-        var tmp = new byte[c.Length];
-        int taps = radius * 2 + 1;
-
-        for (int pass = 0; pass < 2; pass++)
-        {
-            byte[] src = pass == 0 ? c : tmp;
-            byte[] dst = pass == 0 ? tmp : c;
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    int o = (y * size + x) * 4;
-                    for (int ch = 0; ch < 3; ch++)
-                    {
-                        int sum = 0;
-                        for (int t = -radius; t <= radius; t++)
-                        {
-                            int sx = pass == 0 ? Math.Clamp(x + t, 0, size - 1) : x;
-                            int sy = pass == 0 ? y : Math.Clamp(y + t, 0, size - 1);
-                            sum += src[(sy * size + sx) * 4 + ch];
-                        }
-                        dst[o + ch] = (byte)(sum / taps);
-                    }
-                    dst[o + 3] = 255;
-                }
-            }
-        }
-    }
-
-    Color BiomeColor(Biome b, float heightHere)
-    {
-        switch (b)
-        {
-            case Biome.Desert:   return DesertColor;
-            case Biome.Mountain: return MountainColor;
-            case Biome.Swamp:
-                // Smooth fade from sand (at -10 and below) to swamp green
-                float t = Mathf.SmoothStep(-10f, -10f + SandBlendRange, heightHere);
-                return SandColor.Lerp(SwampColor, t);
-            default:             return PlainsColor;
-        }
-    }
+    // ---------------------------------------------------------
+    // MAP GENERATION
+    // ---------------------------------------------------------
 
     void GenerateMaps(int imgSize, float mapSize, out Image heightImg, out Image colorImg)
     {
@@ -387,8 +455,14 @@ public partial class TerrainGenerator : Node3D
         var colorBytes = new byte[imgSize * imgSize * 4]; // RGBA8
         var nd = new float[BlendCount]; // distances to nearest biome points
         var ni = new int[BlendCount];   // indices of nearest biome points
-        var w = new float[BlendCount];
-        var wc = new float[BlendCount]; // color blend weights  // blend weights
+        var w = new float[BlendCount];  // height blend weights
+        var wc = new float[BlendCount]; // color blend weights
+
+        // Biome map capture
+        var bw = new float[4];          // per-biome-type weight for the current pixel
+        _biomeImgSize = imgSize;
+        _biomeIds = new byte[imgSize * imgSize];
+        _biomeWeights = new byte[imgSize * imgSize * 4];
 
         for (int z = 0; z < imgSize; z++)
         {
@@ -465,12 +539,16 @@ public partial class TerrainGenerator : Node3D
                     }
                 }
 
+                Array.Clear(bw, 0, 4);
+
                 float h = 0f, roughness = 0f;
                 float cr = 0f, cg = 0f, cb = 0f;
                 for (int k = 0; k < BlendCount; k++)
                 {
                     float wn = w[k] / wSum;
                     Biome b = biomeTypes[ni[k]];
+                    bw[(int)b] += wn;
+
                     float hk = BiomeHeight(b, near10, near40, ridges)
                                * (b == Biome.Mountain ? mountainFactor : multiplier);
                     h += wn * hk;
@@ -494,6 +572,21 @@ public partial class TerrainGenerator : Node3D
 
                 int pixel = z * imgSize + x;
                 heights[pixel] = h;
+
+                // Record biome info. Open sea (low and outside the island) counts as Ocean.
+                int bestBiome = 0;
+                for (int i = 1; i < 4; i++)
+                    if (bw[i] > bw[bestBiome]) bestBiome = i;
+
+                bool isOcean = mask < 0.5f && h < WaterLevel;
+                _biomeIds[pixel] = (byte)(isOcean ? (int)BiomeType.Ocean : bestBiome);
+
+                for (int i = 0; i < 4; i++)
+                {
+                    _biomeWeights[pixel * 4 + i] = isOcean
+                        ? (byte)0
+                        : (byte)Mathf.Clamp(Mathf.RoundToInt(bw[i] * 255f), 0, 255);
+                }
 
                 // Beach: fade to sand near and below the waterline
                 float beach = 1f - Mathf.SmoothStep(WaterLevel, WaterLevel + BeachHeight, h);
@@ -533,6 +626,43 @@ public partial class TerrainGenerator : Node3D
         // Smooth out hard color edges, then build the color map (same size as the height image)
         BlurColors(colorBytes, imgSize, ColorBlurRadius);
         colorImg = Image.CreateFromData(imgSize, imgSize, false, Image.Format.Rgba8, colorBytes);
+    }
+
+    // ---------------------------------------------------------
+    // POST PROCESSING
+    // ---------------------------------------------------------
+
+    // Box blur on the RGBA8 color buffer (alpha untouched), horizontal then vertical
+    static void BlurColors(byte[] c, int size, int radius)
+    {
+        if (radius <= 0) return;
+        var tmp = new byte[c.Length];
+        int taps = radius * 2 + 1;
+
+        for (int pass = 0; pass < 2; pass++)
+        {
+            byte[] src = pass == 0 ? c : tmp;
+            byte[] dst = pass == 0 ? tmp : c;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int o = (y * size + x) * 4;
+                    for (int ch = 0; ch < 3; ch++)
+                    {
+                        int sum = 0;
+                        for (int t = -radius; t <= radius; t++)
+                        {
+                            int sx = pass == 0 ? Math.Clamp(x + t, 0, size - 1) : x;
+                            int sy = pass == 0 ? y : Math.Clamp(y + t, 0, size - 1);
+                            sum += src[(sy * size + sx) * 4 + ch];
+                        }
+                        dst[o + ch] = (byte)(sum / taps);
+                    }
+                    dst[o + 3] = 255;
+                }
+            }
+        }
     }
 
     // Separable box blur on the heights; removes sharp steps and one-pixel notches
@@ -617,6 +747,10 @@ public partial class TerrainGenerator : Node3D
             for (int i = 0; i < h.Length; i++) h[i] += delta[i];
         }
     }
+
+    // ---------------------------------------------------------
+    // QUERIES
+    // ---------------------------------------------------------
 
     // Replaces ChunkMap::getHeight
     public float GetHeightAt(float x, float z)

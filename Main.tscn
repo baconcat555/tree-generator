@@ -7,6 +7,14 @@
 [ext_resource type="Script" uid="uid://brh8x1wnycrl5" path="res://demo/src/RuntimeNavigationBaker.gd" id="5_03owx"]
 [ext_resource type="Script" uid="uid://cb2vykgi2tck3" path="res://Scripts/Terrain/Wind/WindFieldSolver.cs" id="6_lgr22"]
 [ext_resource type="Script" uid="uid://cfks0t72e5tcb" path="res://WindFieldVisualizer.cs" id="7_trn2v"]
+[ext_resource type="Resource" uid="uid://dresps85pa1vd" path="res://Resources/WindFieldData.tres" id="8_trn2v"]
+[ext_resource type="Script" uid="uid://cpt8p32gdlrla" path="res://TreePlacer.cs" id="9_20pc6"]
+[ext_resource type="Resource" uid="uid://c0ewrcdmmplfu" path="res://Resources/BiomeMapData.tres" id="10_5vvyt"]
+[ext_resource type="Resource" uid="uid://bsnawx1rvgn6d" path="res://Trees/TreeCollection.tres" id="11_c6i3y"]
+[ext_resource type="Script" uid="uid://bj1d7nlvttjwe" path="res://Scripts/Tree/TreeParameters.cs" id="11_j4qnp"]
+[ext_resource type="Resource" uid="uid://cmwke6nnarq4x" path="res://Trees/Exported/Plains_001.tres" id="12_j4qnp"]
+[ext_resource type="Resource" uid="uid://dg40r4sq3uet5" path="res://Trees/Exported/Swamp_001.tres" id="13_c2ibq"]
+[ext_resource type="Resource" uid="uid://c0ig0vg7ivbas" path="res://Trees/Exported/Mountain_001.tres" id="13_fpfj3"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_wkp8b"]
 geometry_parsed_geometry_type = 1
@@ -52,9 +60,45 @@ lod0_range = 128.0
 [sub_resource type="Terrain3DAssets" id="Terrain3DAssets_trn2v"]
 mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_lgr22")])
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trn2v"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_03owx"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wkp8b"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_20pc6"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fpfj3"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_sc1dx"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kjvhd"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_5tuhn"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_nc3bd"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_rk3co"]
+noise = SubResource("FastNoiseLite_nc3bd")
+
+[sub_resource type="Resource" id="Resource_2gh4u"]
+script = ExtResource("11_j4qnp")
+
 [node name="Node3D" type="Node3D" unique_id=1316145129]
 script = ExtResource("1_lgr22")
-Seed = 1366547824
+Seed = -1641999503
 DetailFrequency = 0.001
 SeaEdgeColor = Color(0, 0.18410647, 0.30948797, 1)
 MountainRidgeHeight = 80.0
@@ -100,6 +144,57 @@ metadata/_edit_lock_ = true
 [node name="WindFieldSolver" type="Node3D" parent="." unique_id=177228226 node_paths=PackedStringArray("TerrainNode")]
 script = ExtResource("6_lgr22")
 TerrainNode = NodePath("../Terrain3D_store")
+Resolution = 512
+RandomSeed = 1
+LargeScaleFrequency = 0.002
+TurbulenceFrequency = 0.015
+SwirlFrequency = 0.005
+DirectionVariation = 0.6
+SpeedVariation = 0.35
+TurbulenceStrength = 3.0
+SwirlStrength = 8.0
+TerrainDeflection = 1.5
+RidgeAcceleration = 1.2
+ValleyChanneling = 0.8
+VerticalWindScale = 0.2
+CalmRegionFrequency = 0.0
+CalmRegionTransition = 0.01
 
-[node name="Node3D" type="Node3D" parent="." unique_id=518496419]
+[node name="VisualizeWind" type="Node3D" parent="." unique_id=7495497]
 script = ExtResource("7_trn2v")
+WindData = ExtResource("8_trn2v")
+SampleSpacing = 10.0
+HideZeroWindCells = true
+
+[node name="WindHeatmap" type="MeshInstance3D" parent="VisualizeWind" unique_id=130233698]
+visible = false
+material_override = SubResource("StandardMaterial3D_trn2v")
+mesh = SubResource("ImmediateMesh_03owx")
+
+[node name="WindArrows" type="MeshInstance3D" parent="VisualizeWind" unique_id=184564448]
+visible = false
+material_override = SubResource("StandardMaterial3D_wkp8b")
+mesh = SubResource("ImmediateMesh_20pc6")
+
+[node name="@MeshInstance3D@20072" type="MeshInstance3D" parent="VisualizeWind" unique_id=892846278]
+material_override = SubResource("StandardMaterial3D_fpfj3")
+mesh = SubResource("ImmediateMesh_sc1dx")
+
+[node name="@MeshInstance3D@20073" type="MeshInstance3D" parent="VisualizeWind" unique_id=235797127]
+material_override = SubResource("StandardMaterial3D_kjvhd")
+mesh = SubResource("ImmediateMesh_5tuhn")
+
+[node name="TreePlacer" type="Node3D" parent="." unique_id=491005237 node_paths=PackedStringArray("TerrainNode", "TerrainSettings")]
+script = ExtResource("9_20pc6")
+TerrainNode = NodePath("../Terrain3D_store")
+TerrainSettings = NodePath("..")
+BiomeMap = ExtResource("10_5vvyt")
+WindField = ExtResource("8_trn2v")
+DensityTexture = SubResource("NoiseTexture2D_rk3co")
+TreeCount = 100
+Template = SubResource("Resource_2gh4u")
+PlainsTemplate = ExtResource("12_j4qnp")
+MountainTemplate = ExtResource("13_fpfj3")
+SwampTemplate = ExtResource("13_c2ibq")
+RandomizeTreeSeeds = true
+Collection = ExtResource("11_c6i3y")

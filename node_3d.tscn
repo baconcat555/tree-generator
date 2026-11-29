@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://j5ab3w38pch2"]
+
+[ext_resource type="Script" uid="uid://7eu4nca7u6up" path="res://TreeStlExporter.cs" id="1_a202f"]
+[ext_resource type="Resource" uid="uid://dg40r4sq3uet5" path="res://Trees/Exported/Swamp_001.tres" id="2_noarx"]
+
+[node name="Node3D" type="Node3D" unique_id=1795834044]
+script = ExtResource("1_a202f")
+TreeResource = ExtResource("2_noarx")

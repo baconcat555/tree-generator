@@ -2,9 +2,14 @@
 using Godot;
 using System;
 
+
+[Tool]
 [GlobalClass]
 public partial class WindFieldData : Resource
 {
+
+
+    
     [ExportGroup("Grid")]
     [Export] public int Resolution { get; set; }
     [Export] public Vector2 MapOrigin { get; set; }

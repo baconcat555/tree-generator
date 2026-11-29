@@ -1,13 +1,45 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 using Godot;
 
+/// <summary>
+/// Preview and export tool for a single tree.
+/// Tweak Parameters, watch the preview, then press "Export Tree" to save a
+/// TreeInstanceData (.tres) with the word, the full TreeParameters and the mesh (.res).
+/// </summary>
 [Tool]
 public partial class TreeGenerator : Node3D
 {
+    [ExportGroup("Tree")]
     [Export]
     public TreeParameters Parameters { get; set; } = new();
+
+    [ExportGroup("Export")]
+    [Export(PropertyHint.Dir)]
+    public string ExportFolder { get; set; } = "res://Trees/Exported";
+
+    [Export]
+    public string ExportName { get; set; } = "Tree";
+
+    // On: Tree_001, Tree_002, ... so nothing is overwritten. Off: overwrite <ExportName>.
+    [Export]
+    public bool AutoNumber { get; set; } = true;
+
+    [ExportGroup("Export Conditions")]
+    // Recorded on the exported tree (what the genetic algorithm sees for this individual).
+    [Export]
+    public BiomeType Biome { get; set; } = BiomeType.Plains;
+
+    [Export]
+    public Vector3 Wind { get; set; } = Vector3.Zero;
+
+    [Export]
+    public Vector3 Normal { get; set; } = Vector3.Up;
+
+    [ExportToolButton("Export Tree")]
+    public Callable ExportTreeButton => Callable.From(ExportTree);
 
     [ExportToolButton("Regenerate Tree")]
     public Callable RegenerateTreeButton => Callable.From(GenerateTree);
@@ -16,8 +48,10 @@ public partial class TreeGenerator : Node3D
     public Callable RandomizeSeedButton => Callable.From(RandomizeSeed);
 
     public IReadOnlyList<BranchSegment> LastBranches => _lastBranches;
+    public string LastWord => _lastWord;
 
     private List<BranchSegment> _lastBranches = new();
+    private string _lastWord = "";
     private MeshInstance3D _solidMesh;
     private MeshInstance3D _wireMesh;
     private StandardMaterial3D _wireMaterial;
@@ -39,6 +73,7 @@ public partial class TreeGenerator : Node3D
         public int Depth;
         public int LastSegment;
     }
+
     public override void _Ready()
     {
         if (!Engine.IsEditorHint())
@@ -54,24 +89,137 @@ public partial class TreeGenerator : Node3D
         GenerateTree();
     }
 
+    // ------------------------------------------------------------------
+    // Preview
+    // ------------------------------------------------------------------
+
     public void GenerateTree()
     {
         if (Parameters == null)
             return;
 
-        _lastBranches = BuildBranches(Parameters);
+        _lastWord = LSystemGenerator.Generate(Parameters);
+        _lastBranches = Interpret(_lastWord);
 
         RenderWireframe(_lastBranches);
         RenderSolid(_lastBranches);
     }
 
     // ------------------------------------------------------------------
-    // The whole tree is in the string; this only reads it back.
-    // Symbols: F(length)  R(angle,azimuth)  [  ]
+    // Export
     // ------------------------------------------------------------------
+
+    /// <summary>
+    /// Saves the current tree as a TreeInstanceData resource:
+    ///   &lt;ExportFolder&gt;/&lt;name&gt;.tres        word + full TreeParameters + mesh reference
+    ///   &lt;ExportFolder&gt;/&lt;name&gt;_mesh.res    the solid mesh
+    /// Always builds the solid mesh, whatever the preview toggles are set to.
+    /// </summary>
+    public void ExportTree()
+    {
+        if (Parameters == null)
+        {
+            GD.PushError("Parameters has not been assigned.");
+            return;
+        }
+
+        ArrayMesh mesh = BuildMesh(Parameters, out string word);
+
+        if (mesh.GetSurfaceCount() == 0)
+        {
+            GD.PushError("The tree produced an empty mesh, nothing exported.");
+            return;
+        }
+
+        string folder = ExportFolder.TrimEnd('/');
+        DirAccess.MakeDirRecursiveAbsolute(folder);
+
+        ResolvePaths(folder, SanitizeName(ExportName), out string dataPath, out string meshPath);
+
+        Error err = ResourceSaver.Save(mesh, meshPath);
+        if (err != Error.Ok)
+        {
+            GD.PushError($"Failed to save mesh to {meshPath}: {err}");
+            return;
+        }
+
+        // The saved file becomes the mesh's identity, so the .tres references it
+        // instead of embedding it.
+        mesh.TakeOverPath(meshPath);
+
+        var data = new TreeInstanceData
+        {
+            Position = Vector3.Zero,
+            Normal = Normal,
+            Wind = Wind,
+            Biome = Biome,
+            Word = word,
+            // Snapshot of every parameter that produced this word
+            Parameters = Parameters.Duplicate() as TreeParameters,
+            Genes = Parameters.GetGenes(),
+            TreeMesh = mesh
+        };
+
+        err = ResourceSaver.Save(data, dataPath);
+        if (err != Error.Ok)
+        {
+            GD.PushError($"Failed to save tree to {dataPath}: {err}");
+            return;
+        }
+
+        data.TakeOverPath(dataPath);
+        GD.Print($"Exported tree to {dataPath} (seed {Parameters.RandomSeed}, {word.Length} chars in word)");
+    }
+
+    private void ResolvePaths(string folder, string baseName, out string dataPath, out string meshPath)
+    {
+        dataPath = $"{folder}/{baseName}.tres";
+        meshPath = $"{folder}/{baseName}_mesh.res";
+
+        if (!AutoNumber)
+            return;
+
+        for (int i = 1; i < 10000; i++)
+        {
+            string name = $"{baseName}_{i:000}";
+            dataPath = $"{folder}/{name}.tres";
+            meshPath = $"{folder}/{name}_mesh.res";
+
+            if (!FileAccess.FileExists(dataPath) && !FileAccess.FileExists(meshPath))
+                return;
+        }
+    }
+
+    private static string SanitizeName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return "Tree";
+
+        StringBuilder sb = new();
+        foreach (char c in name.Trim())
+            sb.Append(char.IsLetterOrDigit(c) || c == '_' || c == '-' ? c : '_');
+
+        return sb.ToString();
+    }
+
+    // ------------------------------------------------------------------
+    // Pipeline (shared: usable from TreePlacer or a genetic algorithm)
+    //   parameters -> word -> branches -> mesh
+    // ------------------------------------------------------------------
+
+    public static ArrayMesh BuildMesh(TreeParameters p, out string word)
+    {
+        word = LSystemGenerator.Generate(p);
+        return SolidTreeMesher.Generate(Interpret(word), p);
+    }
 
     public static List<BranchSegment> BuildBranches(TreeParameters p)
         => Interpret(LSystemGenerator.Generate(p));
+
+    // ------------------------------------------------------------------
+    // The whole tree is in the string; this only reads it back.
+    // Symbols: F(length)  R(angle,azimuth)  [  ]  U(amount)  T(x,y,z)  !(radius)
+    // ------------------------------------------------------------------
 
     public static List<BranchSegment> Interpret(string word)
     {
@@ -137,7 +285,7 @@ public partial class TreeGenerator : Node3D
                 case 'T':
                     t.Rotation = Bend(t.Rotation, new Vector3(args[0], args[1], args[2]));
                     break;
-                
+
                 case '!':
                     t.Radius = Math.Max(args[0], 0f);
                     break;
@@ -155,30 +303,30 @@ public partial class TreeGenerator : Node3D
     }
 
     private static Basis TurnToward(Basis rotation, Vector3 target, float amount)
-{
-    Vector3 heading = (rotation * Vector3.Up).Normalized();
-    Vector3 goal = heading + target * amount;
-    if (goal.LengthSquared() < 1e-6f)
-        return rotation;
+    {
+        Vector3 heading = (rotation * Vector3.Up).Normalized();
+        Vector3 goal = heading + target * amount;
+        if (goal.LengthSquared() < 1e-6f)
+            return rotation;
 
-    Quaternion swing = new(heading, goal.Normalized());
-    return (new Basis(swing) * rotation).Orthonormalized();
-}
+        Quaternion swing = new(heading, goal.Normalized());
+        return (new Basis(swing) * rotation).Orthonormalized();
+    }
 
-private static Basis Bend(Basis rotation, Vector3 bias)
-{
-    Vector3 current = (rotation * Vector3.Up).Normalized();
-    Vector3 target = current + bias;
+    private static Basis Bend(Basis rotation, Vector3 bias)
+    {
+        Vector3 current = (rotation * Vector3.Up).Normalized();
+        Vector3 target = current + bias;
 
-    if (target.LengthSquared() < 0.000001f)
-        return rotation;
+        if (target.LengthSquared() < 0.000001f)
+            return rotation;
 
-    Quaternion swing = new(current, target.Normalized());
-    return (new Basis(swing) * rotation).Orthonormalized();
-}
+        Quaternion swing = new(current, target.Normalized());
+        return (new Basis(swing) * rotation).Orthonormalized();
+    }
 
     // ------------------------------------------------------------------
-    // Scene rendering
+    // Scene rendering (preview)
     // ------------------------------------------------------------------
 
     private MeshInstance3D GetOrCreateMeshNode(ref MeshInstance3D meshNode, string nodeName)
