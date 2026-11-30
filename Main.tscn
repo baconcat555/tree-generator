@@ -112,6 +112,14 @@ vertex_color_use_as_albedo = true
 
 [sub_resource type="ImmediateMesh" id="ImmediateMesh_2gh4u"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2gh4u"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_devvj"]
+
 [sub_resource type="Resource" id="Resource_2gh4u"]
 script = ExtResource("11_j4qnp")
 
@@ -122,7 +130,7 @@ roughness = 0.95
 [node name="Node3D" type="Node3D" unique_id=1316145129]
 script = ExtResource("1_lgr22")
 Width = 20
-Seed = -1123416903
+Seed = 261428274
 DetailFrequency = 0.001
 SeaEdgeColor = Color(0, 0.18410647, 0.30948797, 1)
 MountainRidgeHeight = 80.0
@@ -135,6 +143,7 @@ ColorBlurRadius = 1
 
 [node name="Player" parent="." unique_id=1932903366 instance=ExtResource("2_3dxm6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 50, 0)
+visible = false
 
 [node name="Environment" parent="." unique_id=559244765 instance=ExtResource("3_lgr22")]
 
@@ -220,10 +229,15 @@ visible = false
 material_override = SubResource("StandardMaterial3D_sc1dx")
 mesh = SubResource("ImmediateMesh_kjvhd")
 
-[node name="@MeshInstance3D@20073" type="MeshInstance3D" parent="VisualizeWind" unique_id=584716019]
+[node name="_MeshInstance3D_20073" type="MeshInstance3D" parent="VisualizeWind" unique_id=584716019]
 visible = false
 material_override = SubResource("StandardMaterial3D_5tuhn")
 mesh = SubResource("ImmediateMesh_2gh4u")
+
+[node name="@MeshInstance3D@20073" type="MeshInstance3D" parent="VisualizeWind" unique_id=1404359356]
+visible = false
+material_override = SubResource("StandardMaterial3D_2gh4u")
+mesh = SubResource("ImmediateMesh_devvj")
 
 [node name="TreePlacer" type="Node3D" parent="." unique_id=491005237 node_paths=PackedStringArray("TerrainNode", "TerrainSettings")]
 script = ExtResource("9_20pc6")
@@ -235,8 +249,8 @@ DensityTexture = ExtResource("11_fpfj3")
 TreeCount = 50
 PlacementSeed = 2
 OverrideResolution = true
-VoxelSize = 0.115
-BlendRadius = 0.035
+VoxelSize = 0.235
+BlendRadius = 0.195
 OverrideIterations = true
 IterationsOverride = 5
 OverrideRadius = true

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ogxt2un5deka"
+
+[deps]
+
+files=["res://GA_Logs/20261129_205927_generations.generation.translation", "res://GA_Logs/20261129_205927_generations.population.translation", "res://GA_Logs/20261129_205927_generations.best.translation", "res://GA_Logs/20261129_205927_generations.mean.translation", "res://GA_Logs/20261129_205927_generations.worst.translation", "res://GA_Logs/20261129_205927_generations.best.translation", "res://GA_Logs/20261129_205927_generations.best.translation", "res://GA_Logs/20261129_205927_generations.mean.translation", "res://GA_Logs/20261129_205927_generations.mean.translation", "res://GA_Logs/20261129_205927_generations.pareto.translation"]
+
+source_file="res://GA_Logs/20261129_205927_generations.csv"
+dest_files=["res://GA_Logs/20261129_205927_generations.generation.translation", "res://GA_Logs/20261129_205927_generations.population.translation", "res://GA_Logs/20261129_205927_generations.best.translation", "res://GA_Logs/20261129_205927_generations.mean.translation", "res://GA_Logs/20261129_205927_generations.worst.translation", "res://GA_Logs/20261129_205927_generations.best.translation", "res://GA_Logs/20261129_205927_generations.best.translation", "res://GA_Logs/20261129_205927_generations.mean.translation", "res://GA_Logs/20261129_205927_generations.mean.translation", "res://GA_Logs/20261129_205927_generations.pareto.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
