@@ -3,6 +3,8 @@ using Godot;
 using System;
 
 
+// The wind map that WindFieldSolver saves. Wind and terrain height are stored on a grid
+// and sampled with bilinear interpolation, so I can ask for the wind at any world position.
 [Tool]
 [GlobalClass]
 public partial class WindFieldData : Resource

@@ -1,17 +1,19 @@
 using System.Collections.Generic;
 using Godot;
 
+// A skeleton view of one tree built from its L-system word. It works out the radius
+// of each segment, which segments connect to which, and totals like height, length and volume.
 public sealed class TreeStructure
 {
     public string Word { get; }
     public IReadOnlyList<TreeGenerator.BranchSegment> Segments { get; }
-    public float[] Radius { get; }            // per segment, same index as Segments
-    public List<int>[] Children { get; }      // per segment, indices of segments that start at its end
-    public List<int> Tips { get; } = new();   // segments with no children
+    public float[] Radius { get; }            // one per segment, same index as Segments
+    public List<int>[] Children { get; }      // one list per segment, holds the segments that start where it ends
+    public List<int> Tips { get; } = new();   // segments with nothing growing off them
 
     public Vector3 Base => Segments.Count > 0 ? Segments[0].Start : Vector3.Zero;
 
-    // Last depth-0 segment is the end of the main stem.
+    // The last depth 0 segment is the top of the main trunk.
     public int TrunkTipIndex { get; }
     public Vector3 TrunkTip => Segments.Count > 0 ? Segments[TrunkTipIndex].End : Vector3.Zero;
 
@@ -19,7 +21,7 @@ public sealed class TreeStructure
     public float Height { get; }
     public float TotalLength { get; }
     public float TotalVolume { get; }
-    public Vector3 CenterOfMass { get; }      // volume-weighted segment midpoints
+    public Vector3 CenterOfMass { get; }      // segment midpoints, weighted by volume
 
     public static TreeStructure Build(TreeParameters p)
     {
@@ -43,7 +45,7 @@ public sealed class TreeStructure
             var s = segs[i];
             Children[i] = new List<int>();
 
-            // Matches the tightening parameters; adjust if SolidTreeMesher computes radii differently.
+            // This follows the tightening parameters. If SolidTreeMesher ever computes radii differently I need to change this too.
             Radius[i] = Mathf.Max(
                 p.TrunkRadius * Mathf.Pow(p.BranchRadiusTighteningFactor, s.Depth),
                 p.MinimumBranchRadius);

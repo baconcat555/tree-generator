@@ -4,15 +4,15 @@ using Godot;
 
 public enum VolumeMode
 {
-    Crown, // bounding box of the whole wire (rewards filling space)
-    Wood   // sum of pi * r^2 * length (rewards thick, heavy trees)
+    Crown, // bounding box of the whole tree (rewards filling up space)
+    Wood   // adds up pi * r^2 * length (rewards thick, heavy trees)
 }
 
 /// <summary>
-/// Scores a tree from its wire (BranchSegment list). No meshing.
+/// Scores a tree from its branch segments (the wire), so no meshing is needed.
 ///   VolumeScore = cbrt(volume) / VolumeReference   (maximize)
 ///   WindScore   = 1 / (1 + overturning moment / MomentReference)   (maximize)
-/// Height is still measured (and optionally weighted), but defaults to weight 0.
+/// I still measure height and it can be weighted, but its weight defaults to 0.
 /// </summary>
 public static class TreeFitness
 {
@@ -23,9 +23,9 @@ public static class TreeFitness
         public float FallbackWindSpeed = 1f;
 
         public VolumeMode VolumeMode = VolumeMode.Crown;
-        public float VolumeReference = 5f;   // cbrt(volume) at which VolumeScore = 1. Crown ~5, Wood ~1: tune from the CSV.
+        public float VolumeReference = 5f;   // cbrt(volume) where VolumeScore = 1. Crown is about 5 and Wood about 1, I tune this from the CSV.
         public float HeightReference = 10f;
-        public float MomentReference = 1f;   // moment at which WindScore = 0.5
+        public float MomentReference = 1f;   // moment where WindScore = 0.5
 
         public float VolumeWeight = 1f;
         public float HeightWeight = 0f;
@@ -34,9 +34,9 @@ public static class TreeFitness
 
     public struct Result
     {
-        public float Volume;       // per VolumeMode
-        public float Height;       // volume-weighted centroid height (info unless HeightWeight > 0)
-        public float Moment;       // overturning moment about the base (minimize)
+        public float Volume;       // depends on VolumeMode
+        public float Height;       // height of the volume weighted centroid (just info unless HeightWeight > 0)
+        public float Moment;       // overturning moment about the base (I want this small)
         public float Drag;
         public float VolumeScore;  // cbrt(Volume) / VolumeReference
         public float HeightScore;  // Height / HeightReference
@@ -64,7 +64,7 @@ public static class TreeFitness
 
         Vector3 basePoint = branches[0].Start;
 
-        // ---- Wood volume, centroid height, and bounding box in one pass ----
+        // ---- Wood volume, centroid height and bounding box, all in one pass ----
         double woodVolume = 0, weightedHeight = 0;
         Vector3 lo = branches[0].Start, hi = lo;
 

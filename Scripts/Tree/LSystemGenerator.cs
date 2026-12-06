@@ -3,10 +3,13 @@ using System.Globalization;
 using System.Text;
 using Godot;
 
+// Turns a TreeParameters into an L-system word (just a string that describes the whole tree).
 public static class LSystemGenerator
 {
     // Word format: !(radius)  F(length)  R(angle,azimuth)  T(x,y,z)  [  ]
+    // These are the same symbols TreeGenerator reads back in.
 
+    // Gives me gaussian random numbers (Box-Muller) so the jitter is centered around zero.
     private sealed class Jitter(Random rng)
     {
         public float Next()
@@ -25,7 +28,7 @@ public static class LSystemGenerator
         return sb.ToString();
     }
 
-    // One branch: a run of segments. After each segment except the first, roll and sprout a child.
+    // Grows one branch as a run of segments. After every segment except the first I roll a bit and sprout a child branch.
     private static void Grow(StringBuilder sb, TreeParameters p, Jitter j, int depth, float length, float radius)
     {
         int n = Math.Max(p.Segments, 1);
@@ -40,7 +43,7 @@ public static class LSystemGenerator
             float gAngle = j.Next();
             float gAzimuth = j.Next();
 
-            // Taper: radius falls from the base value to base * Taper at the tip.
+            // Taper makes the radius shrink from the base value down to base * Taper at the tip.
             float r = Radius(p, radius, (float)i / n);
             sb.Append("!(").Append(Num(r)).Append(')');
             sb.Append(bias);

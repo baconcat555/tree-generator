@@ -5,8 +5,8 @@ using System.Text;
 using Godot;
 
 /// <summary>
-/// Writes GA data to CSV for plotting later. Call LogGeneration once per generation.
-/// Flushes after every generation, so a crashed or cancelled run keeps its data.
+/// Writes the GA data to CSV so I can plot it later. Call LogGeneration once per generation.
+/// It flushes after every generation, so if a run crashes or I cancel it the data is still there.
 /// </summary>
 public sealed class GaCsvLogger : IDisposable
 {
@@ -23,7 +23,7 @@ public sealed class GaCsvLogger : IDisposable
     public string GenerationsPath { get; }
 
     /// <param name="folder">e.g. "res://GA_Logs" or "user://ga"</param>
-    /// <param name="runName">Prefix for the files. Empty = timestamp, so runs never overwrite each other.</param>
+    /// <param name="runName">Prefix for the files. If it's empty I use a timestamp so runs never overwrite each other.</param>
     public GaCsvLogger(string folder, string runName = "")
     {
         if (string.IsNullOrWhiteSpace(runName))
@@ -52,10 +52,10 @@ public sealed class GaCsvLogger : IDisposable
     }
 
     /// <summary>
-    /// Logs one generation. 'population' should hold every individual that was scored.
-    /// The first 'eliteCount' entries after sorting by fitness are flagged as elites
-    /// (pass 0 if you don't use elitism).
-    /// 'treeId' lets one file hold GA runs for many trees (use -1 for a single run).
+    /// Logs one generation. 'population' should hold every individual that got scored.
+    /// The top 'eliteCount' entries after sorting by fitness get flagged as elites
+    /// (pass 0 if I'm not using elitism).
+    /// 'treeId' lets one file hold GA runs for many trees (-1 for a single run).
     /// </summary>
     public void LogGeneration(int treeId, int generation, IReadOnlyList<Entry> population, int eliteCount = 0)
     {
@@ -65,7 +65,7 @@ public sealed class GaCsvLogger : IDisposable
 
         bool[] pareto = ParetoFront(population);
 
-        // Elite flags: top 'eliteCount' by fitness
+        // Elite flags, the top 'eliteCount' by fitness
         var order = new int[n];
         for (int i = 0; i < n; i++) order[i] = i;
         Array.Sort(order, (a, b) => population[b].Result.Fitness.CompareTo(population[a].Result.Fitness));
@@ -118,7 +118,8 @@ public sealed class GaCsvLogger : IDisposable
         _generations.Flush();
     }
 
-    // Non-dominated set, both objectives maximized (VolumeScore, WindScore). O(n^2), fine for GA populations.
+    // Finds the Pareto front, meaning the ones nothing else beats on both objectives (VolumeScore and WindScore, both maximized).
+    // It's O(n^2) but that's fine for GA population sizes.
     private static bool[] ParetoFront(IReadOnlyList<Entry> pop)
     {
         int n = pop.Count;

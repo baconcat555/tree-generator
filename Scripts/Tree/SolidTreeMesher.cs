@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 public static class SolidTreeMesher
 {
-    // Godot treats clockwise triangles as front-facing. If the tree looks inside-out, flip this.
+    // Godot treats clockwise triangles as front facing. If the tree looks inside out I flip this.
     private const bool FlipWinding = false;
 
 public sealed class MeshArrays
@@ -15,11 +15,11 @@ public sealed class MeshArrays
     public int[] Indices;
 }
 
-// Same as before: builds and returns an ArrayMesh (main thread).
+// Builds and returns an ArrayMesh. Run this on the main thread.
 public static ArrayMesh Generate(List<TreeGenerator.BranchSegment> branches, TreeParameters parameters)
     => ToMesh(BuildArrays(branches, parameters));
 
-// Turns computed arrays into an ArrayMesh. Call on the main thread.
+// Turns the computed arrays into an ArrayMesh. Run this on the main thread.
 public static ArrayMesh ToMesh(MeshArrays data)
 {
     ArrayMesh mesh = new();
@@ -35,8 +35,8 @@ public static ArrayMesh ToMesh(MeshArrays data)
     return mesh;
 }
 
-// All the heavy math, with no Godot objects, so it is safe to run on worker threads.
-// Returns null if there is nothing to mesh.
+// All the heavy math lives here. It doesn't touch any Godot objects so it's safe to run on worker threads.
+// Returns null if there's nothing to mesh.
 public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches, TreeParameters parameters)
 {
     if (branches.Count == 0)
@@ -44,15 +44,15 @@ public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches,
 
         float voxel = Mathf.Max(parameters.VoxelSize, 0.005f);
         float blend = Mathf.Max(parameters.BlendRadius, 0f);
-        float minRadius = voxel * 0.6f; // thinner than this can't be resolved by the grid
+        float minRadius = voxel * 0.6f; // anything thinner than this can't be resolved by the grid
         int count = branches.Count;
 
         // ---------------- Per-segment data ----------------
         Vector3[] start = new Vector3[count];
         Vector3[] dir = new Vector3[count];
         float[] invLenSq = new float[count];
-        float[] r0 = new float[count]; // radius at segment start (from the L-system)
-        float[] r1 = new float[count]; // radius at segment end
+        float[] r0 = new float[count]; // radius at the start of the segment (from the L-system)
+        float[] r1 = new float[count]; // radius at the end of the segment
         int[] chainOf = new int[count];
         List<List<int>> chains = new();
 
@@ -73,7 +73,7 @@ public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches,
             r1[i] = r0[i];
             maxRadius = Mathf.Max(maxRadius, r0[i]);
 
-            // Same depth as the parent means the same branch (children are depth + 1).
+            // Same depth as the parent means it's the same branch, since children are depth + 1.
             bool continues = b.ParentIndex >= 0 && branches[b.ParentIndex].Depth == b.Depth;
             if (continues)
             {
@@ -135,7 +135,7 @@ public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches,
         }
 
         // ---------------- Distance field ----------------
-        // Hard union inside a chain, smooth blend between chains.
+        // Hard union inside one chain and a smooth blend between chains.
         float[] field = new float[sx * sy * sz];
         float farValue = voxel * 4f;
         Vector3 origin = min;
@@ -217,7 +217,7 @@ public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches,
             if (mask == 0 || mask == 255)
                 continue;
 
-            // Average the points where the 12 cube edges cross the surface.
+            // Take the average of the points where the 12 cube edges cross the surface.
             Vector3 sum = Vector3.Zero;
             int crossings = 0;
 
@@ -235,9 +235,9 @@ public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches,
                 crossings++;
             }
 
-            Vector3 local = sum / crossings; // position inside the cell, 0..1
+            Vector3 local = sum / crossings; // position inside the cell (0..1)
 
-            // Normal: field gradient, trilinearly interpolated to the vertex.
+            // The normal comes from the field gradient, trilinearly interpolated to the vertex.
             Vector3 n = Vector3.Zero;
             for (int i = 0; i < 8; i++)
             {
@@ -252,7 +252,7 @@ public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches,
             normals.Add(n.LengthSquared() > 1e-12f ? n.Normalized() : Vector3.Up);
         }
 
-        // One quad per grid edge that crosses the surface, joining the 4 cells around it.
+        // One quad for every grid edge that crosses the surface, joining the 4 cells around it.
         int[] pos = new int[3];
         int[] dims = { nx, ny, nz };
         int[] stride = { 1, sx, sx * sy };
@@ -277,7 +277,7 @@ public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches,
                 if (inside == (field[idx + stride[axis]] < 0f))
                     continue;
 
-                // Cells around the edge, counter-clockwise about +axis.
+                // The cells around the edge, counter-clockwise about +axis.
                 int q0 = Cell(pos, u, w, -1, -1, nx, ny, cellVertex);
                 int q1 = Cell(pos, u, w, 0, -1, nx, ny, cellVertex);
                 int q2 = Cell(pos, u, w, 0, 0, nx, ny, cellVertex);
@@ -286,8 +286,8 @@ public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches,
                 if (q0 < 0 || q1 < 0 || q2 < 0 || q3 < 0)
                     continue;
 
-                // Inside-to-outside along +axis: the ring faces outward counter-clockwise.
-                // Godot wants clockwise, so reverse in that case.
+                // Going inside to outside along +axis the ring faces outward counter-clockwise.
+                // Godot wants clockwise so I reverse it in that case.
                 bool reverse = inside ^ FlipWinding;
 
                 if (reverse)
@@ -314,7 +314,7 @@ public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches,
         };
     }
 
-    // Vertex index of the cell offset (du, dw) from a grid point in the (u, w) plane.
+    // Gets the vertex index of the cell offset by (du, dw) from a grid point in the (u, w) plane.
     private static int Cell(int[] pos, int u, int w, int du, int dw, int nx, int ny, int[] cellVertex)
     {
         int x = pos[0], y = pos[1], z = pos[2];

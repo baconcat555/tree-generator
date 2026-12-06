@@ -2,14 +2,14 @@ using System;
 using Godot;
 
 /// <summary>
-/// One evolvable parameter: its name, allowed range and how to read/write it
-/// on a TreeParameters. The list of these in TreeParameters.GeneDefinitions is the
-/// single source of truth for the genome layout.
+/// One evolvable parameter. It has a name, an allowed range, and a way to read and write it
+/// on a TreeParameters. The list in TreeParameters.GeneDefinitions is the
+/// one place that defines the genome layout.
 /// </summary>
 public sealed class GeneDefinition
 {
     public string Name { get; }
-    // Matches the inspector category (General, Shape, Bending, Orientation, Jitter, Thickness)
+    // Matches the inspector categories (General, Shape, Bending, Orientation, Jitter, Thickness)
     public string Group { get; }
     public float Min { get; }
     public float Max { get; }
@@ -34,7 +34,7 @@ public sealed class GeneDefinition
 
     public float Get(TreeParameters p) => _get(p);
 
-    // Clamps to [Min, Max] and rounds integer genes before writing
+    // Clamps to [Min, Max] and rounds integer genes before it writes
     public void Set(TreeParameters p, float value)
     {
         value = Mathf.Clamp(value, Min, Max);
@@ -43,7 +43,7 @@ public sealed class GeneDefinition
         _set(p, value);
     }
 
-    // 0..1 position within [Min, Max]
+    // Where the value sits between Min and Max, as 0..1
     public float Normalize(float value) => Mathf.Clamp((value - Min) / (Max - Min), 0f, 1f);
     public float Denormalize(float t) => Mathf.Lerp(Min, Max, Mathf.Clamp(t, 0f, 1f));
 }
@@ -63,7 +63,7 @@ public partial class TreeParameters : Resource
     [Export(PropertyHint.Range, "1,6,1")]
     public int Iterations { get; set; } = 4;
 
-    // Only drives jitter. The skeleton is a pure function of the other parameters.
+    // This only drives the jitter. The skeleton comes purely from the other parameters.
     [Export]
     public int RandomSeed { get; set; } = 1;
 
@@ -71,28 +71,28 @@ public partial class TreeParameters : Resource
     [Export]
     public float TrunkLength { get; set; } = 3.0f;
 
-    // Segments per branch. Children sprout after every segment except the first.
+    // Segments per branch. A child sprouts after every segment except the first.
     [Export(PropertyHint.Range, "2,8,1")]
     public int Segments { get; set; } = 4;
 
-    // Child length as a fraction of the parent's total length.
+    // Child length as a fraction of its parent's total length.
     [Export(PropertyHint.Range, "0.3,0.9,0.01")]
     public float LengthRatio { get; set; } = 0.65f;
 
-    // Degrees between a child and its parent.
+    // Angle in degrees between a child and its parent.
     [Export(PropertyHint.Range, "10,90,0.5")]
     public float BranchAngle { get; set; } = 45.0f;
 
-    // Roll between successive children (137.5 = golden angle, even spread).
+    // Roll between one child and the next (137.5 is the golden angle, it gives an even spread).
     [Export(PropertyHint.Range, "0,360,0.5")]
     public float Divergence { get; set; } = 137.5f;
 
     [ExportGroup("Bending")]
-    // Per-segment pull toward world up. Negative = droop.
+    // Pull toward world up on each segment. Negative makes it droop.
     [Export(PropertyHint.Range, "-0.5,0.5,0.005")]
     public float Tropism { get; set; } = 0.1f;
 
-    // Per-segment sideways pull (e.g. toward the wind) and its compass direction.
+    // Sideways pull on each segment (toward the wind for example) and the compass direction it goes.
     [Export(PropertyHint.Range, "0,0.5,0.005")]
     public float LeanStrength { get; set; } = 0.0f;
 
@@ -100,8 +100,8 @@ public partial class TreeParameters : Resource
     public float LeanAzimuth { get; set; } = 0.0f;
 
     [ExportGroup("Jitter")]
-    // Random variation per individual. All 0 = one tree per parameter set.
-    // Length is a fraction (0.1 = +-10%); angle and azimuth are degrees.
+    // Random variation for each individual. If all of these are 0 I get one tree per parameter set.
+    // Length is a fraction (0.1 means +-10%), angle and azimuth are in degrees.
     [Export(PropertyHint.Range, "0,1,0.01")]
     public float LengthJitter { get; set; } = 0.1f;
 
@@ -115,11 +115,11 @@ public partial class TreeParameters : Resource
     [Export]
     public float TrunkRadius { get; set; } = 0.15f;
 
-    // Child radius as a fraction of the parent's radius at the fork.
+    // Child radius as a fraction of the parent's radius where it forks.
     [Export(PropertyHint.Range, "0.1,1,0.01")]
     public float BranchRadiusTighteningFactor { get; set; } = 0.65f;
 
-    // Radius at the tip of a branch as a fraction of its base radius.
+    // How thick the tip is compared to the base of the branch (fraction of base radius).
     [Export(PropertyHint.Range, "0.1,1,0.01")]
     public float Taper { get; set; } = 0.7f;
 
@@ -127,7 +127,7 @@ public partial class TreeParameters : Resource
     public float MinimumBranchRadius { get; set; } = 0.015f;
 
     [ExportGroup("Orientation")]
-    // Yaw of the whole tree around world up, in degrees. Not used by the L-system itself.
+    // Yaw of the whole tree around world up, in degrees. The L-system itself doesn't use it.
     [Export(PropertyHint.Range, "0,360,0.5")]
     public float RotationAngle { get; set; } = 0.0f;
 
@@ -147,13 +147,13 @@ public partial class TreeParameters : Resource
     // ------------------------------------------------------------------
     // Genome (for the genetic algorithm)
     //
-    // Every parameter the L-system generator reads, plus RotationAngle.
-    // Not included: Mesh Generation (VoxelSize, BlendRadius and the preview
-    // toggles), which only affect meshing, not the tree's structure.
+    // All the parameters the L-system generator reads, plus RotationAngle.
+    // Left out on purpose: Mesh Generation (VoxelSize, BlendRadius and the preview
+    // toggles) since those only change the meshing and not the tree's structure.
     //
-    // Min/Max follow the inspector ranges. TrunkLength, TrunkRadius and
-    // MinimumBranchRadius have no range hint, so their bounds are chosen here.
-    // Use Group to pick which genes a given algorithm varies.
+    // Min and Max follow the inspector ranges. TrunkLength, TrunkRadius and
+    // MinimumBranchRadius don't have a range hint, so I picked their bounds here.
+    // Group lets me choose which genes a given algorithm varies.
     // ------------------------------------------------------------------
 
     public static readonly GeneDefinition[] GeneDefinitions =
@@ -190,7 +190,7 @@ public partial class TreeParameters : Resource
 
     public static int GeneCount => GeneDefinitions.Length;
 
-    /// <summary>Current gene values, in GeneDefinitions order.</summary>
+    /// <summary>The current gene values, in GeneDefinitions order.</summary>
     public float[] GetGenes()
     {
         float[] genes = new float[GeneDefinitions.Length];
@@ -200,8 +200,8 @@ public partial class TreeParameters : Resource
     }
 
     /// <summary>
-    /// Writes gene values back into this resource, in GeneDefinitions order.
-    /// Values are clamped to each gene's range; integer genes are rounded.
+    /// Writes the gene values back into this resource, in GeneDefinitions order.
+    /// Each value gets clamped to its gene's range and integer genes get rounded.
     /// </summary>
     public void SetGenes(float[] genes)
     {
@@ -219,8 +219,8 @@ public partial class TreeParameters : Resource
     }
 
     /// <summary>
-    /// A copy of this resource with the genes applied. Everything that is not a gene
-    /// (the Mesh Generation settings) carries over unchanged.
+    /// A copy of this resource with the genes applied. Anything that isn't a gene
+    /// (the Mesh Generation settings) just carries over as is.
     /// </summary>
     public TreeParameters WithGenes(float[] genes)
     {
@@ -263,15 +263,15 @@ public partial class TreeParameters : Resource
     // ---------- Reset ----------
     public void ResetToDefaults()
     {
-        // A fresh instance holds the default values from the initializers.
+        // A new instance already has the default values from the initializers.
         var defaults = new TreeParameters();
 
         foreach (var prop in GetPropertyList())
         {
             var usage = (PropertyUsageFlags)(long)prop["usage"];
 
-            // Only copy real script-defined, stored properties
-            // (skips the tool buttons, "script", resource_name, etc.)
+            // Only copy the real stored properties that come from the script
+            // (that skips the tool buttons, "script", resource_name and so on)
             if (!usage.HasFlag(PropertyUsageFlags.ScriptVariable) ||
                 !usage.HasFlag(PropertyUsageFlags.Storage))
                 continue;

@@ -1,6 +1,6 @@
 using Godot;
 
-/// <summary>All trees placed on the island, saved as a single resource.</summary>
+/// <summary>Every tree I placed on the island, saved together as one resource.</summary>
 [Tool]
 [GlobalClass]
 public partial class TreeCollection : Resource

@@ -5,9 +5,9 @@ using System.Text;
 using Godot;
 
 /// <summary>
-/// Preview and export tool for a single tree.
-/// Tweak Parameters, watch the preview, then press "Export Tree" to save a
-/// TreeInstanceData (.tres) with the word, the full TreeParameters and the mesh (.res).
+/// Preview and export tool for one tree.
+/// I tweak Parameters, watch the preview, then press "Export Tree" to save a
+/// TreeInstanceData (.tres) that has the word, the full TreeParameters and the mesh (.res).
 /// </summary>
 [Tool]
 public partial class TreeGenerator : Node3D
@@ -23,12 +23,12 @@ public partial class TreeGenerator : Node3D
     [Export]
     public string ExportName { get; set; } = "Tree";
 
-    // On: Tree_001, Tree_002, ... so nothing is overwritten. Off: overwrite <ExportName>.
+    // On: names go Tree_001, Tree_002 and so on so nothing gets overwritten. Off: it overwrites <ExportName>.
     [Export]
     public bool AutoNumber { get; set; } = true;
 
     [ExportGroup("Export Conditions")]
-    // Recorded on the exported tree (what the genetic algorithm sees for this individual).
+    // Saved on the exported tree (this is what the genetic algorithm sees for this individual).
     [Export]
     public BiomeType Biome { get; set; } = BiomeType.Plains;
 
@@ -113,7 +113,7 @@ public partial class TreeGenerator : Node3D
     /// Saves the current tree as a TreeInstanceData resource:
     ///   &lt;ExportFolder&gt;/&lt;name&gt;.tres        word + full TreeParameters + mesh reference
     ///   &lt;ExportFolder&gt;/&lt;name&gt;_mesh.res    the solid mesh
-    /// Always builds the solid mesh, whatever the preview toggles are set to.
+    /// This always builds the solid mesh no matter what the preview toggles are set to.
     /// </summary>
     public void ExportTree()
     {
@@ -143,7 +143,7 @@ public partial class TreeGenerator : Node3D
             return;
         }
 
-        // The saved file becomes the mesh's identity, so the .tres references it
+        // Once it's saved, the file is the mesh's identity, so the .tres references it
         // instead of embedding it.
         mesh.TakeOverPath(meshPath);
 
@@ -154,7 +154,7 @@ public partial class TreeGenerator : Node3D
             Wind = Wind,
             Biome = Biome,
             Word = word,
-            // Snapshot of every parameter that produced this word
+            // Snapshot of every parameter that made this word
             Parameters = Parameters.Duplicate() as TreeParameters,
             Genes = Parameters.GetGenes(),
             TreeMesh = mesh
@@ -203,7 +203,7 @@ public partial class TreeGenerator : Node3D
     }
 
     // ------------------------------------------------------------------
-    // Pipeline (shared: usable from TreePlacer or a genetic algorithm)
+    // Pipeline (shared, so TreePlacer or the genetic algorithm can use it too)
     //   parameters -> word -> branches -> mesh
     // ------------------------------------------------------------------
 
@@ -217,7 +217,7 @@ public partial class TreeGenerator : Node3D
         => Interpret(LSystemGenerator.Generate(p));
 
     // ------------------------------------------------------------------
-    // The whole tree is in the string; this only reads it back.
+    // The whole tree lives in the string, this just reads it back.
     // Symbols: F(length)  R(angle,azimuth)  [  ]  U(amount)  T(x,y,z)  !(radius)
     // ------------------------------------------------------------------
 

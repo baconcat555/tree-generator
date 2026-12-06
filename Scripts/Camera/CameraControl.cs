@@ -1,6 +1,9 @@
 
 using Godot;
 
+// Simple fly camera so I can move around and look at the tree preview.
+// Hold right click to look around, WASD to move, space and ctrl for up and down,
+// shift to go fast and the scroll wheel to change the normal speed.
 public partial class CameraControl : Camera3D
 {
 	[Export] public float MoveSpeed = 5.0f;

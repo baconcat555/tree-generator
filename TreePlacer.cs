@@ -2,15 +2,17 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
+// Picks spots for the trees on the terrain, evolves each one for the wind at its spot (genetic algorithm),
+// then builds the meshes and saves everything. The work happens from the "Evolve Trees" and "Generate Trees" buttons.
 [Tool]
 public partial class TreePlacer : Node3D
 {
     [ExportGroup("References")]
     [Export] public Node3D TerrainNode { get; set; }              // the Terrain3D node
-    [Export] public TerrainGenerator TerrainSettings { get; set; } // for WaterLevel / BeachHeight
+    [Export] public TerrainGenerator TerrainSettings { get; set; } // used for WaterLevel and BeachHeight
     [Export] public BiomeMapData BiomeMap { get; set; }
-    [Export] public WindFieldData WindField { get; set; }          // optional; wind is zero without it
-    [Export] public Texture2D DensityTexture { get; set; }         // red channel = chance of a tree (0..1)
+    [Export] public WindFieldData WindField { get; set; }          // optional, wind is zero without it
+    [Export] public Texture2D DensityTexture { get; set; }         // the red channel is the chance of a tree (0..1)
 
     [ExportGroup("Placement")]
     [Export] public int TreeCount { get; set; } = 10;
@@ -19,23 +21,23 @@ public partial class TreePlacer : Node3D
     [Export] public int MaxAttempts { get; set; } = 20000;
 
     [ExportGroup("Mesh Resolution (testing)")]
-    // When on, these replace VoxelSize / BlendRadius from every template.
-    // Bigger voxels = much faster (cost is roughly 1 / VoxelSize^3).
+    // When this is on these replace VoxelSize and BlendRadius from every template.
+    // Bigger voxels are much faster (the cost is roughly 1 / VoxelSize^3).
     [Export] public bool OverrideResolution { get; set; } = false;
     [Export(PropertyHint.Range, "0.02,0.5,0.005")] public float VoxelSize { get; set; } = 0.12f;
     [Export(PropertyHint.Range, "0,0.5,0.005")] public float BlendRadius { get; set; } = 0.08f;
 
     [ExportGroup("Performance")]
-    // Build all trees at once on worker threads. Turn off to debug or if memory is tight.
+    // Builds all the trees at once on worker threads. I turn this off to debug or if memory gets tight.
     [Export] public bool ParallelGeneration { get; set; } = true;
 
     [ExportGroup("Tree Overrides")]
-    // Overrides apply only when meshes are built (Generate), never during Evolve.
-    // When on, replaces Iterations on every tree (cost grows fast: each step multiplies the branch count)
+    // Overrides only apply when the meshes get built (Generate), never during Evolve.
+    // When on, this replaces Iterations on every tree (the cost grows fast since each step multiplies the branch count)
     [Export] public bool OverrideIterations { get; set; } = false;
     [Export(PropertyHint.Range, "1,6,1")] public int IterationsOverride { get; set; } = 4;
 
-    // When on, replaces the four thickness values on every tree
+    // When on, this replaces the four thickness values on every tree
     [Export] public bool OverrideRadius { get; set; } = false;
     [Export(PropertyHint.Range, "0.02,0.6,0.005")] public float TrunkRadiusOverride { get; set; } = 0.3f;
     [Export(PropertyHint.Range, "0.1,1,0.01")] public float BranchRadiusTighteningOverride { get; set; } = 0.75f;
@@ -43,10 +45,10 @@ public partial class TreePlacer : Node3D
     [Export(PropertyHint.Range, "0.005,0.1,0.005")] public float MinimumBranchRadiusOverride { get; set; } = 0.04f;
 
     [ExportGroup("Genetic Algorithm")]
-    // Where "Evolve Trees" saves its result (created automatically if left empty)
+    // Where "Evolve Trees" saves its result (it gets created automatically if I leave this empty)
     [Export] public TreeCollection EvolvedCollection { get; set; }
-    // On: "Generate Trees" builds meshes from EvolvedCollection (no GA, same spots).
-    // Off (or nothing evolved yet): it picks fresh spots from the templates.
+    // On: "Generate Trees" builds the meshes from EvolvedCollection (no GA, same spots).
+    // Off (or nothing evolved yet): it picks new spots from the templates.
     [Export] public bool UseEvolvedTrees { get; set; } = true;
     [Export(PropertyHint.Range, "4,200,1")] public int PopulationSize { get; set; } = 24;
     [Export(PropertyHint.Range, "1,200,1")] public int Generations { get; set; } = 15;
@@ -69,9 +71,9 @@ public partial class TreePlacer : Node3D
     [Export(PropertyHint.Dir)] public string GaLogFolder { get; set; } = "res://GA_Logs";
 
     [ExportGroup("Templates By Biome")]
-    // Each slot takes either an exported tree (TreeInstanceData, its Parameters are used)
+    // Each slot takes either an exported tree (TreeInstanceData, it uses its Parameters)
     // or a plain TreeParameters resource.
-    // Template is used for any biome that doesn't have its own template below.
+    // Template gets used for any biome that doesn't have its own template below.
     [Export(PropertyHint.ResourceType, "TreeInstanceData,TreeParameters")]
     public Resource Template { get; set; } = new TreeParameters();
 
@@ -85,21 +87,21 @@ public partial class TreePlacer : Node3D
     public Resource SwampTemplate { get; set; }
 
     [ExportGroup("Trees")]
-    // Multiplies TrunkLength on every tree (branch lengths follow via LengthRatio)
+    // Multiplies TrunkLength on every tree (the branch lengths follow through LengthRatio)
     [Export] public float HeightScale { get; set; } = 2f;
     // Off (default): every tree uses its template's seed, iterations, jitter and thickness.
-    // On: each tree additionally gets its own random L-system seed.
+    // On: each tree also gets its own random L-system seed.
     [Export] public bool RandomizeTreeSeeds { get; set; } = false;
-    // Yaws each tree so the local wind blows along its +X axis, and leans it downwind.
+    // Turns each tree so the local wind blows along its +X axis, and leans it downwind.
     // Needs a WindField.
     [Export] public bool AlignToWind { get; set; } = true;
-    // LeanStrength = wind speed * this (max 0.5). Not evolved.
+    // LeanStrength = wind speed * this (max 0.5). This doesn't evolve.
     [Export(PropertyHint.Range, "0,0.5,0.005")] public float LeanPerWindSpeed { get; set; } = 0.05f;
     [Export] public Material TreeMaterial { get; set; }
 
     [ExportGroup("Output")]
-    // Meshes go to <OutputFolder>/Meshes/tree_000.res, the collection to <OutputFolder>/TreeCollection.tres,
-    // the evolved parameters to <OutputFolder>/EvolvedTrees.tres
+    // Meshes go to <OutputFolder>/Meshes/tree_000.res, the collection goes to <OutputFolder>/TreeCollection.tres,
+    // and the evolved parameters go to <OutputFolder>/EvolvedTrees.tres
     [Export(PropertyHint.Dir)] public string OutputFolder { get; set; } = "res://Trees";
     [Export] public TreeCollection Collection { get; set; }
 
@@ -135,13 +137,13 @@ public partial class TreePlacer : Node3D
 
     public override void _Ready()
     {
-        // Cheap: just instances the saved meshes. Generation only happens on the buttons.
+        // Cheap, it just instances the saved meshes. Generating only happens when I press the buttons.
         if (Collection != null)
             SpawnTrees();
     }
 
     // ------------------------------------------------------------------
-    // Per-tree parameter helpers
+    // Parameter helpers for each tree
     // ------------------------------------------------------------------
 
     // Iterations and thickness overrides (Generate only)
@@ -160,7 +162,7 @@ public partial class TreePlacer : Node3D
     }
 
     // Yaw, lean direction and lean strength all come from the wind at the tree.
-    // In the aligned frame +X is downwind, so LeanAzimuth 0 leans downwind.
+    // In the aligned frame +X is downwind so a LeanAzimuth of 0 leans downwind.
     private void AlignTreeToWind(TreeParameters p, Vector3 wind)
     {
         if (!AlignToWind || TreeEvolver.WindAlignedYaw(wind) is not float yaw)
@@ -174,7 +176,7 @@ public partial class TreePlacer : Node3D
     }
 
     // ------------------------------------------------------------------
-    // Evolve: pick spots, run the GA, save parameters (no meshing)
+    // Evolve: pick spots, run the GA and save the parameters (no meshing)
     // ------------------------------------------------------------------
 
     public void EvolveTrees()
@@ -209,13 +211,13 @@ public partial class TreePlacer : Node3D
                 if (RandomizeTreeSeeds)
                     p.RandomSeed = rng.Next();
 
-                // The evolver aligns again (via Options.AlignToWind); doing it here
-                // keeps the yaw correct if the evolver is ever bypassed.
+                // The evolver aligns it again (through Options.AlignToWind), but doing it here
+                // keeps the yaw correct if I ever skip the evolver.
                 AlignTreeToWind(p, pl.Wind);
 
                 p = TreeEvolver.Evolve(pl.Wind, pl.Normal, p, MakeEvolveOptions(i, gaLog)) ?? p;
 
-                // Stored unscaled: HeightScale is applied when meshes are generated
+                // Stored unscaled, HeightScale gets applied when the meshes are generated
                 trees.Add(new TreeInstanceData
                 {
                     Position = pl.Position,
@@ -280,7 +282,7 @@ public partial class TreePlacer : Node3D
         if (!isNew)
             collection.EmitChanged();
 
-        // Keep the existing path if it has one (mutating in place keeps references alive)
+        // Keep the existing path if there is one (changing it in place keeps the references alive)
         string savePath = string.IsNullOrEmpty(collection.ResourcePath) ? path : collection.ResourcePath;
 
         Error err = ResourceSaver.Save(collection, savePath);
@@ -297,7 +299,7 @@ public partial class TreePlacer : Node3D
     }
 
     // ------------------------------------------------------------------
-    // Generate: build + save meshes, save collection
+    // Generate: build and save the meshes, then save the collection
     // ------------------------------------------------------------------
 
     private bool HasEvolvedTrees()
@@ -305,7 +307,7 @@ public partial class TreePlacer : Node3D
 
     public void GenerateTrees()
     {
-        // Evolved trees carry their own positions, so no terrain/biome/density is needed.
+        // Evolved trees carry their own positions so I don't need terrain, biome or density.
         Image density = null;
         if (!HasEvolvedTrees() && !ValidateReferences(out density))
             return;
@@ -325,7 +327,7 @@ public partial class TreePlacer : Node3D
         DirAccess.MakeDirRecursiveAbsolute(meshFolder);
         DeleteOldMeshes(meshFolder);
 
-        // ---- Phase 2 (worker threads): L-system -> branches -> voxel mesh data ----
+        // ---- Phase 2 (worker threads): L-system to branches to voxel mesh data ----
         void Build(int i)
         {
             TreeJob job = jobs[i];
@@ -343,8 +345,8 @@ public partial class TreePlacer : Node3D
 
         if (ParallelGeneration && jobs.Length > 1)
         {
-            // Each tree's mesher already uses Parallel.For internally, and each holds a
-            // voxel grid in memory, so keep the number of simultaneous trees modest.
+            // Each tree's mesher already uses Parallel.For inside, and each one holds a
+            // voxel grid in memory, so I keep the number of trees running at once small.
             var options = new System.Threading.Tasks.ParallelOptions
             {
                 MaxDegreeOfParallelism = Math.Max(1, System.Environment.ProcessorCount / 2)
@@ -359,7 +361,7 @@ public partial class TreePlacer : Node3D
 
         long buildMs = clock.ElapsedMilliseconds;
 
-        // ---- Phase 3 (main thread): create meshes, save, collect ----
+        // ---- Phase 3 (main thread): create the meshes, save them, collect them ----
         var trees = new Godot.Collections.Array<TreeInstanceData>();
 
         for (int i = 0; i < jobs.Length; i++)
@@ -382,7 +384,7 @@ public partial class TreePlacer : Node3D
                 continue;
             }
 
-            // Makes the saved file the mesh's identity, so the collection stores a
+            // This makes the saved file the mesh's identity so the collection stores a
             // reference to the .res instead of embedding the mesh.
             mesh.TakeOverPath(meshPath);
 
@@ -405,7 +407,7 @@ public partial class TreePlacer : Node3D
         GD.Print($"Generated {trees.Count} trees: meshing {buildMs} ms, total {clock.ElapsedMilliseconds} ms.");
     }
 
-    // Jobs come from the evolved file, or fresh from the templates (no GA)
+    // The jobs come from the evolved file, or fresh from the templates (no GA)
     private TreeJob[] PrepareJobs(Image density)
     {
         var jobs = new List<TreeJob>();
@@ -417,12 +419,12 @@ public partial class TreePlacer : Node3D
                 if (d?.Parameters == null)
                     continue;
 
-                // Duplicate: the changes below must not touch the evolved file
+                // Duplicate it, the changes below can't touch the evolved file
                 TreeParameters p = d.Parameters.Duplicate() as TreeParameters;
 
                 ApplyTreeOverrides(p);
 
-                // Re-align from the stored wind, so a stale evolved file can't leave
+                // Re-align from the stored wind so an old evolved file can't leave
                 // a tree with the wrong yaw or lean
                 AlignTreeToWind(p, d.Wind);
 
@@ -432,7 +434,7 @@ public partial class TreePlacer : Node3D
                     p.BlendRadius = BlendRadius;
                 }
 
-                // Applied last so it is always the final size multiplier
+                // Applied last so it's always the final size multiplier
                 p.TrunkLength *= HeightScale;
 
                 jobs.Add(new TreeJob
@@ -455,7 +457,7 @@ public partial class TreePlacer : Node3D
         if (UseEvolvedTrees)
             GD.Print("No evolved trees yet (press Evolve Trees). Placing fresh trees from the templates.");
 
-        // Fresh placement straight from the templates
+        // New placement straight from the templates
         var rng = new Random(PlacementSeed);
         List<Placement> placements = PickPlacements(rng, density);
 
@@ -482,7 +484,7 @@ public partial class TreePlacer : Node3D
         return jobs.ToArray();
     }
 
-    // Biome-specific template if one is assigned, otherwise the default Template
+    // Use the biome's template if there is one, otherwise the default Template
     private TreeParameters GetTemplate(BiomeType biome)
     {
         Resource specific = biome switch
@@ -496,7 +498,7 @@ public partial class TreePlacer : Node3D
         return ToParameters(specific) ?? ToParameters(Template);
     }
 
-    // Accepts a TreeParameters, or an exported TreeInstanceData (uses its Parameters)
+    // Accepts a TreeParameters, or an exported TreeInstanceData (it uses its Parameters)
     private static TreeParameters ToParameters(Resource resource)
     {
         return resource switch
@@ -524,7 +526,7 @@ public partial class TreePlacer : Node3D
         if (!isNew)
             collection.EmitChanged();
 
-        // Keep the existing path if it has one (mutating in place keeps references alive)
+        // Keep the existing path if there is one (changing it in place keeps the references alive)
         string savePath = string.IsNullOrEmpty(collection.ResourcePath) ? path : collection.ResourcePath;
 
         Error err = ResourceSaver.Save(collection, savePath);
@@ -607,7 +609,7 @@ public partial class TreePlacer : Node3D
         Vector2 origin = BiomeMap.MapOrigin;
         Vector2 size = BiomeMap.MapSize;
 
-        float minHeight = TerrainSettings.WaterLevel + TerrainSettings.BeachHeight; // above this = not beach
+        float minHeight = TerrainSettings.WaterLevel + TerrainSettings.BeachHeight; // anything above this isn't beach
         float minSpacingSq = MinSpacing * MinSpacing;
 
         for (int attempt = 0; attempt < MaxAttempts && result.Count < TreeCount; attempt++)
@@ -615,19 +617,19 @@ public partial class TreePlacer : Node3D
             float u = (float)rng.NextDouble();
             float v = (float)rng.NextDouble();
 
-            // 1. Noise texture as the distribution: accept with probability = density
+            // 1. Use the noise texture as the distribution, accept a spot with probability equal to the density
             if (rng.NextDouble() >= SampleDensity(density, u, v))
                 continue;
 
             float x = origin.X + u * size.X;
             float z = origin.Y + v * size.Y;
 
-            // 2. Biome filter: no desert (and no open ocean)
+            // 2. Biome filter, no desert (and no open ocean)
             BiomeType biome = BiomeMap.SampleBiome(new Vector3(x, 0f, z));
             if (biome == BiomeType.Desert || biome == BiomeType.Ocean)
                 continue;
 
-            // 3. Beach filter: must be above the sand band
+            // 3. Beach filter, it has to be above the sand band
             float height = GetHeight(terrainData, x, z);
             if (float.IsNaN(height) || height < minHeight)
                 continue;
@@ -702,7 +704,7 @@ public partial class TreePlacer : Node3D
             return;
         }
 
-        // Not given an Owner on purpose: these are rebuilt from the collection,
+        // I don't give these an Owner on purpose, they get rebuilt from the collection,
         // so they don't get baked into the .tscn.
         var container = new Node3D { Name = ContainerName };
         AddChild(container);
@@ -722,8 +724,8 @@ public partial class TreePlacer : Node3D
 
             container.AddChild(instance);
 
-            // Absolute transform, so a rotated or scaled TreePlacer node can't add an offset.
-            // Yaw is the wind-aligned RotationAngle.
+            // Absolute transform so a rotated or scaled TreePlacer node can't add an offset.
+            // Yaw is the wind aligned RotationAngle.
             float yaw = data.Parameters != null ? Mathf.DegToRad(data.Parameters.RotationAngle) : 0f;
             instance.GlobalTransform = new Transform3D(new Basis(Vector3.Up, yaw), data.Position);
         }

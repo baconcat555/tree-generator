@@ -2,6 +2,9 @@
 using Godot;
 using System;
 
+// Makes an approximate wind field over the terrain from layered noise, then adjusts it for slope, ridges,
+// valleys, the coast and wind shadows. It isn't a real flow solve, it just gives each tree its own wind speed and direction.
+// The result gets saved into a WindFieldData resource.
 [Tool]
 public partial class WindFieldSolver : Node3D
 {
@@ -433,7 +436,7 @@ public partial class WindFieldSolver : Node3D
     {
         float elevation = heightGrid[x, z];
 
-        // 1. Elevation-based wind speed
+        // 1. Wind speed from elevation
 
         float elevationRange = Mathf.Max(
             ElevationForMaximumWind - SeaLevel,
@@ -452,7 +455,7 @@ public partial class WindFieldSolver : Node3D
             elevationFactor
         );
 
-        // 2. Layered direction variation
+        // 2. Layered variation in direction
 
         float broadDirection = largeNoise.GetNoise2D(
             worldX,
@@ -477,7 +480,7 @@ public partial class WindFieldSolver : Node3D
             direction.X
         );
 
-        // 3. Layered speed variation
+        // 3. Layered variation in speed
 
         float broadSpeed = speedNoise.GetNoise2D(
             worldX,
@@ -511,7 +514,7 @@ public partial class WindFieldSolver : Node3D
             direction * speed +
             coastalInflow;
 
-        // 6. Ocean: background wind only
+        // 6. Ocean, just the background wind
 
         if (elevation <= SeaLevel)
         {
@@ -522,7 +525,7 @@ public partial class WindFieldSolver : Node3D
             );
         }
 
-        // 7. Terrain slope influence
+        // 7. How the terrain slope changes the wind
 
         Vector2 gradient = new Vector2(
             slopeX[x, z],
@@ -638,7 +641,7 @@ public partial class WindFieldSolver : Node3D
             1.0f
         );
 
-        // 11. Combine horizontal wind
+        // 11. Combine everything into the horizontal wind
 
         horizontalWind +=
             direction * (speed - originalSpeed) +
@@ -649,7 +652,7 @@ public partial class WindFieldSolver : Node3D
 
         horizontalWind *= shadowMultiplier;
 
-        // 12. Terrain-driven vertical wind
+        // 12. Vertical wind driven by the terrain
 
         float verticalWind = Mathf.Clamp(
             uphillSlope * VerticalWindScale * speed,

@@ -12,21 +12,21 @@ public static class TreeEvolver
         public int EliteCount = 2;
         public int TournamentSize = 3;
         public float CrossoverRate = 0.8f;
-        public float MutationRate = 0.15f;      // chance per gene
-        public float MutationStrength = 0.1f;   // std dev, as a fraction of the gene's range
-        public float InitialSpread = 0.15f;     // how far the first population scatters around the template
+        public float MutationRate = 0.15f;      // chance that each gene mutates
+        public float MutationStrength = 0.1f;   // standard deviation, as a fraction of the gene's range
+        public float InitialSpread = 0.15f;     // how far the first population spreads out around the template
 
-        // LeanStrength = wind speed * this, clamped to the gene's range (0..0.5). Not evolved.
+        // LeanStrength = wind speed * this, clamped to the gene's range (0..0.5). This one doesn't evolve.
         public float LeanPerWindSpeed = 0.05f;
     
         public int Seed = 1;
-        public float HeightScale = 1f;          // same multiplier the placer applies to TrunkLength afterwards
+        public float HeightScale = 1f;          // the same multiplier the placer puts on TrunkLength later
 
-        // Yaw the tree so the wind blows along its local +X before evolving.
-        // Needs real wind; with none, RotationAngle is left as it is.
+        // Turn the tree so the wind blows along its local +X before evolving.
+        // This needs real wind. With none, RotationAngle stays as it is.
         public bool AlignToWind = true;
 
-        // Genes that are copied from the template and never change
+        // Genes that get copied from the template and never change
         public HashSet<string> FrozenGenes = new() { "RandomSeed", "Iterations" };
 
         public TreeFitness.Settings Fitness = new();
@@ -36,12 +36,12 @@ public static class TreeEvolver
         public bool UseParallel = true;
     }
 
-    // Angle genes wrap around (359 -> 2) instead of clamping at the ends
+    // Angle genes wrap around (359 goes to 2) instead of clamping at the ends
     private static readonly HashSet<string> CircularGenes = new() { "LeanAzimuth", "Divergence" };
 
     /// <summary>
-    /// RotationAngle (degrees) that makes the wind blow along the tree's local +X.
-    /// Returns null when there is no meaningful horizontal wind.
+    /// The RotationAngle (degrees) that makes the wind blow along the tree's local +X.
+    /// Returns null if there isn't any real horizontal wind.
     /// </summary>
     public static float? WindAlignedYaw(Vector3 wind)
     {
@@ -53,29 +53,29 @@ public static class TreeEvolver
     }
 
     /// <summary>
-    /// Genetic algorithm hook. Points the tree into the wind, then evolves the shape
+    /// The genetic algorithm entry point. It points the tree into the wind, then evolves the shape
     /// genes for this spot and writes the best ones back into 'template'
-    /// (a per-tree copy, safe to mutate).
-    /// With options == null it returns the template unchanged.
+    /// (a copy for each tree, so it's safe to change).
+    /// If options is null it just gives the template back unchanged.
     /// </summary>
     public static TreeParameters Evolve(Vector3 wind, Vector3 normal, TreeParameters template, Options o = null)
     {
-        // 'normal' is not scored yet: trees grow along world up, so the slope has no effect on the wire.
+        // 'normal' isn't scored yet. Trees grow along world up so the slope doesn't change the wire.
         _ = normal;
 
         if (o == null || template == null)
             return template;
 
-        // Orientation is fixed here, once, before any scratch copy is made.
-        // RotationAngle is not a gene, so nothing below changes it.
-// Orientation is fixed here, once, before any scratch copy is made.
-// RotationAngle is not a gene, so nothing below changes it.
+        // I set the orientation once here, before making any scratch copies.
+        // RotationAngle isn't a gene so nothing below changes it.
+// I set the orientation once here, before making any scratch copies.
+// RotationAngle isn't a gene so nothing below changes it.
 if (o.AlignToWind && WindAlignedYaw(wind) is float yaw)
 {
     template.RotationAngle = yaw;
     template.LeanAzimuth = 0f; // downwind in the aligned frame
 
-    // Lean comes from the wind, not the GA
+    // The lean comes from the wind, not the GA
     float speed = new Vector2(wind.X, wind.Z).Length();
     template.LeanStrength = Mathf.Clamp(speed * o.LeanPerWindSpeed, 0f, 0.5f);
 
@@ -99,13 +99,13 @@ if (o.AlignToWind && WindAlignedYaw(wind) is float yaw)
             circular[i] = CircularGenes.Contains(defs[i].Name);
         }
 
-        // ---- Initial population: the template, plus scattered copies of it ----
+        // ---- Initial population: the template plus some scattered copies of it ----
         float[] seedGenes = template.GetGenes();
         for (int i = 0; i < geneCount; i++)
             seedGenes[i] = Fit(defs[i], seedGenes[i]);
 
         var genomes = new float[n][];
-        var scratch = new TreeParameters[n]; // one scoring object per slot (created here, on the main thread)
+        var scratch = new TreeParameters[n]; // one scoring object for each slot (made here on the main thread)
 
         for (int k = 0; k < n; k++)
         {
@@ -125,7 +125,7 @@ if (o.AlignToWind && WindAlignedYaw(wind) is float yaw)
 
         for (int gen = 0; gen < generations; gen++)
         {
-            // Genes -> scratch objects (main thread), then score in parallel (pure math)
+            // Genes go into the scratch objects (main thread), then I score them in parallel (pure math)
             for (int k = 0; k < n; k++)
                 for (int g = 0; g < geneCount; g++)
                     defs[g].Set(scratch[k], genomes[k][g]);
@@ -152,7 +152,7 @@ if (o.AlignToWind && WindAlignedYaw(wind) is float yaw)
             }
 
             if (gen == 0)
-                baselineFitness = results[0].Fitness; // slot 0 is the unmodified template
+                baselineFitness = results[0].Fitness; // slot 0 is the untouched template
 
             for (int k = 0; k < n; k++)
             {
@@ -195,7 +195,7 @@ if (o.AlignToWind && WindAlignedYaw(wind) is float yaw)
         int n = genomes.Length;
         var next = new float[n][];
 
-        // Elitism: the best individuals pass through unchanged
+        // Elitism, the best individuals pass through unchanged
         int[] order = new int[n];
         for (int i = 0; i < n; i++) order[i] = i;
         Array.Sort(order, (a, b) => results[b].Fitness.CompareTo(results[a].Fitness));
@@ -237,7 +237,7 @@ if (o.AlignToWind && WindAlignedYaw(wind) is float yaw)
         return best;
     }
 
-    // Gaussian step in normalized (0..1) gene space, so every gene moves in proportion to its range
+    // Gaussian step in normalized (0..1) gene space so every gene moves in proportion to its range
     private static void Mutate(
         float[] genes, GeneDefinition[] defs, bool[] frozen, bool[] circular,
         Random rng, float rate, float strength)

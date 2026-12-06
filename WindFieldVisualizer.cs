@@ -1,6 +1,7 @@
 
 using Godot;
 
+// Shows the saved wind field in the scene as a heatmap and arrows so I can check that it looks right.
 [Tool]
 public partial class WindFieldVisualizer : Node3D
 {

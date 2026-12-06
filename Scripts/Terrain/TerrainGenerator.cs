@@ -1,11 +1,13 @@
 using Godot;
 using System;
 
+// Builds the island terrain (biomes, mountains, erosion, beach and ocean) and writes it into the Terrain3D node.
+// It also saves the biome map so TreePlacer knows which biome is where.
 [Tool]
 public partial class TerrainGenerator : Node3D
 {
-    [Export] public int Width = 16;           // chunks per side (your ChunkMap width)
-    [Export] public float SideLength = 8f;    // your sideLengths
+    [Export] public int Width = 16;           // chunks per side (the ChunkMap width from my old project)
+    [Export] public float SideLength = 8f;    // my old sideLengths
     [Export] public int Seed = 12345;
     [Export] public int RegionSize = 256;     // 64, 128, 256, 512, 1024 or 2048
 
@@ -15,76 +17,76 @@ public partial class TerrainGenerator : Node3D
     [Export] public float OtherRoughness = 12f;
 
     [ExportGroup("Biomes")]
-    [Export] public float BorderWarp = 60f;       // how wiggly biome borders are
-    [Export] public float ColorBlendWidth = 40f;  // distance over which biome colors blend (heights use BlendWidth)
-    [Export] public float BlendWidth = 200f;      // distance over which neighbouring biomes blend
-    [Export] public float BorderFloor = 0.25f;    // min height multiplier at biome borders (0 = flat borders)
-    [Export] public float SwampFloor = -20f;      // lowest swamp height (water plane is at -15)
+    [Export] public float BorderWarp = 60f;       // how wiggly the biome borders are
+    [Export] public float ColorBlendWidth = 40f;  // distance the biome colors blend over (heights use BlendWidth)
+    [Export] public float BlendWidth = 200f;      // distance neighbouring biomes blend over
+    [Export] public float BorderFloor = 0.25f;    // lowest height multiplier at biome borders (0 makes the borders flat)
+    [Export] public float SwampFloor = -20f;      // lowest the swamp gets (the water plane is at -15)
 
     [ExportGroup("Island")]
     [Export] public float IslandRadius = 0.85f;       // fraction of half the map size
-    [Export] public float CoastWarp = 0.25f;          // how irregular the coastline is (fraction of radius)
-    [Export] public float CoastFalloffStart = 0.55f;  // fraction of radius where land starts sloping to the sea
+    [Export] public float CoastWarp = 0.25f;          // how irregular the coastline is (as a fraction of the radius)
+    [Export] public float CoastFalloffStart = 0.55f;  // fraction of the radius where the land starts sloping down to the sea
     [Export] public float OceanFloor = -40f;
     [Export] public float WaterLevel = -15f;
-    [Export] public float BeachHeight = 5f;           // height above water that is colored as beach
+    [Export] public float BeachHeight = 5f;           // height above the water that gets colored as beach
     [Export] public bool CreateWater = true;
 
     [ExportGroup("Sea")]
-    [Export] public float WaterExtent = 20000f;      // size of the water and far sea-floor planes ("infinite" ocean)
-    [Export] public Color SeaEdgeColor = new Color(0.10f, 0.28f, 0.52f); // flat color at the terrain edge and beyond
-    [Export] public float SeaDarkening = 0.35f;      // sea-floor brightness far from the island (1 = no darkening)
-    [Export] public float SeaBlueStart = 0.7f;       // 0..1 along the fade; where the sea floor starts turning blue
+    [Export] public float WaterExtent = 20000f;      // size of the water and far sea floor planes (so the ocean looks infinite)
+    [Export] public Color SeaEdgeColor = new Color(0.10f, 0.28f, 0.52f); // flat color at the terrain edge and past it
+    [Export] public float SeaDarkening = 0.35f;      // how bright the sea floor is far from the island (1 means no darkening)
+    [Export] public float SeaBlueStart = 0.7f;       // 0..1 along the fade, where the sea floor starts turning blue
 
     [ExportGroup("Save Mesh")]
     [Export] public string MeshSavePath = "res://island_mesh.res"; // .res or .tres
-    [Export] public int MeshLod = 1;                 // 0 = full detail (huge), 1 = half resolution, 2 = quarter...
+    [Export] public int MeshLod = 1;                 // 0 is full detail (huge), 1 is half resolution, 2 is quarter and so on
 
     [ExportGroup("Save Biome Map")]
     [Export] public string BiomeMapSavePath = "res://Resources/BiomeMapData.tres";
-    [Export] public int BiomeMapResolution = 256;    // grid cells per side of the saved map
-    [Export] public bool AutoSaveBiomeMap = true;    // save after Generate (editor only)
+    [Export] public int BiomeMapResolution = 256;    // grid cells on each side of the saved map
+    [Export] public bool AutoSaveBiomeMap = true;    // saves right after Generate (editor only)
 
     [ExportGroup("Mountains")]
-    [Export] public float MountainFalloff = 1.5f;      // how fast mountains shrink toward the biome edge (higher = tall only near the center)
-    [Export] public float MountainDetail = 4f;         // small-scale noise on mountains
+    [Export] public float MountainFalloff = 1.5f;      // how fast mountains shrink toward the biome edge (higher means they're only tall near the center)
+    [Export] public float MountainDetail = 4f;         // small scale noise on the mountains
     [Export] public float MountainRidgeHeight = 40f;   // height of the Voronoi ridges
     [Export] public float MountainCellSize = 220f;     // size of the biggest ridge cells
     [Export] public int MountainOctaves = 2;           // each octave halves cell size and height
-    [Export] public float MountainSharpness = 1.5f;    // higher = thinner, sharper ridges
+    [Export] public float MountainSharpness = 1.5f;    // higher gives thinner, sharper ridges
 
     [ExportGroup("Erosion")]
-    [Export] public int ErosionIterations = 25;   // 0 disables erosion
-    [Export] public float Talus = 2f;             // max height difference per cell before material slides
-    [Export] public int HeightSmoothing = 2;      // blur radius applied to heights after erosion (0 = off)
-    [Export] public float ErosionRate = 0.5f;     // 0..1, how much excess moves per iteration
+    [Export] public int ErosionIterations = 25;   // 0 turns erosion off
+    [Export] public float Talus = 2f;             // biggest height difference between cells before material slides
+    [Export] public int HeightSmoothing = 2;      // blur radius on the heights after erosion (0 is off)
+    [Export] public float ErosionRate = 0.5f;     // 0..1, how much of the excess moves each iteration
 
     [ExportGroup("Colors")]
     [Export] public bool ShowBiomeColors = true;
-    [Export] public float ColorVariation = 0.1f;  // brightness variation from the detail noise
+    [Export] public float ColorVariation = 0.1f;  // brightness variation that comes from the detail noise
     [Export] public Color DesertColor = new Color(0.99f, 0.93f, 0.73f);
     [Export] public Color PlainsColor = new Color(0.28f, 0.40f, 0.27f);
     [Export] public Color MountainColor = new Color(0.28f, 0.28f, 0.28f);
     [Export] public Color SwampColor = new Color(0.25f, 0.30f, 0.12f);
     [Export] public Color SandColor = new Color(0.95f, 0.93f, 0.55f); // swamp lake beds
-    [Export] public float SandBlendRange = 6f;    // height range over which sand fades into swamp
-    [Export] public int ColorBlurRadius = 2;      // smooths jagged color edges (0 = off)
+    [Export] public float SandBlendRange = 6f;    // height range the sand fades into swamp over
+    [Export] public int ColorBlurRadius = 2;      // smooths out jagged color edges (0 is off)
 
-    // Internal generator biomes (the four that get placed on the map)
+    // The biomes the generator uses (the four that get placed on the map)
     enum Biome { Desert, Plains, Mountain, Swamp }
 
-    const int HeightPointsNear = 10;   // your `voronoi`
-    const int HeightPointsAll = 40;    // your `voronoi2`
+    const int HeightPointsNear = 10;   // my old `voronoi`
+    const int HeightPointsAll = 40;    // my old `voronoi2`
     const int BlendCount = 3;          // how many nearby biomes are blended
 
     Node3D _terrain;
 
-    // Per-pixel biome info captured during GenerateMaps (used by SaveBiomeMap)
+    // Biome info for each pixel, captured during GenerateMaps (SaveBiomeMap uses it)
     byte[] _biomeIds;       // imgSize * imgSize, values are BiomeType
     byte[] _biomeWeights;   // imgSize * imgSize * 4 (Desert, Plains, Mountain, Swamp)
     int _biomeImgSize;
 
-    // Buttons shown in the Inspector (Godot 4.4+)
+    // Buttons that show up in the Inspector (Godot 4.4+)
     [ExportToolButton("Generate Terrain")]
     public Callable GenerateButton => Callable.From(Generate);
 
@@ -106,12 +108,12 @@ public partial class TerrainGenerator : Node3D
 
     public override void _Ready()
     {
-        // In the editor, only generate when the button is pressed
+        // In the editor it only generates when I press the button
         if (Engine.IsEditorHint()) return;
 
         Generate();
 
-        // Drop the player in above the middle of the map
+        // Put the player above the middle of the map
         var player = GetNodeOrNull<Node3D>("Player");
         if (player != null)
         {
@@ -133,14 +135,14 @@ public partial class TerrainGenerator : Node3D
         _terrain = CreateTerrain();
         GD.Print($"Terrain generated in {sw.ElapsedMilliseconds} ms");
 
-        // Only write to res:// from the editor
+        // I only write to res:// from the editor
         if (AutoSaveBiomeMap && Engine.IsEditorHint())
             SaveBiomeMap();
     }
 
     public void ClearTerrain()
     {
-        // Remove any existing terrain (including one left over from an earlier run)
+        // Get rid of any existing terrain (including one left over from an earlier run)
         foreach (Node child in GetChildren())
         {
             if (child.Name == "Terrain3D" || child.Name == "Water" || child.Name == "SeaFloor")
@@ -164,7 +166,7 @@ public partial class TerrainGenerator : Node3D
             return;
         }
 
-        // Terrain3D bakes its heightmap into a regular mesh at the given LOD
+        // Terrain3D bakes its heightmap into a regular mesh at the LOD I give it
         var mesh = _terrain.Call("bake_mesh", MeshLod).As<Mesh>();
         if (mesh == null)
         {
@@ -188,7 +190,7 @@ public partial class TerrainGenerator : Node3D
         int res = Mathf.Max(BiomeMapResolution, 2);
         int imgSize = _biomeImgSize;
 
-        // Same area the terrain image was imported over (pixel i sits at world imgOrigin + i)
+        // This is the same area the terrain image was imported over (pixel i sits at world imgOrigin + i)
         Vector2 origin = new Vector2(-imgSize / 2f, -imgSize / 2f);
         Vector2 size = new Vector2(imgSize - 1, imgSize - 1);
 
@@ -246,8 +248,8 @@ public partial class TerrainGenerator : Node3D
         terrain.Set("region_size", RegionSize);
 
         float mapSize = Width * 7f * SideLength;
-        // Image covers the island plus an ocean margin, in an even number of whole regions
-        // so that centering it on the origin lines up with the region grid
+        // The image covers the island plus an ocean margin, in an even number of whole regions
+        // so centering it on the origin lines up with the region grid
         int imgSize = 2 * RegionSize * Mathf.CeilToInt(mapSize * 1.1f / (2f * RegionSize));
 
         GenerateMaps(imgSize, mapSize, out Image heightImg, out Image colorImg);
@@ -258,13 +260,13 @@ public partial class TerrainGenerator : Node3D
         // (images, global_position, height_offset, height_scale)
         data.Call("import_images", images, new Vector3(-imgSize / 2f, 0f, -imgSize / 2f), 0.0f, 1.0f);
 
-        // With no texture assets, show the color map directly
+        // With no texture assets I just show the color map directly
         if (ShowBiomeColors)
         {
             terrain.Get("material").AsGodotObject().Set("show_colormap", true);
         }
 
-        // No flat background past the terrain edge; the ocean planes below take over
+        // No flat background past the terrain edge, the ocean planes below take over
         terrain.Get("material").AsGodotObject().Set("world_background", 0); // Terrain3DMaterial.NONE
 
         if (CreateWater)
@@ -284,7 +286,7 @@ public partial class TerrainGenerator : Node3D
             AddChild(water, true);
 
             // Flat, unshaded floor in the edge color, just under the terrain's sea bed,
-            // so the sea beyond the terrain edge is one static blue
+            // so the sea past the terrain edge is one flat blue
             var seaFloor = new MeshInstance3D
             {
                 Name = "SeaFloor",
@@ -306,7 +308,7 @@ public partial class TerrainGenerator : Node3D
     // BIOME HELPERS
     // ---------------------------------------------------------
 
-    // Height contribution of one biome type, before the border multiplier
+    // How much height one biome type adds, before the border multiplier
     float BiomeHeight(Biome b, float near10, float near40, float ridges)
     {
         switch (b)
@@ -335,7 +337,7 @@ public partial class TerrainGenerator : Node3D
             case Biome.Desert:   return DesertColor;
             case Biome.Mountain: return MountainColor;
             case Biome.Swamp:
-                // Smooth fade from sand (at -10 and below) to swamp green
+                // Smooth fade from sand (at -10 and below) into swamp green
                 float t = Mathf.SmoothStep(-10f, -10f + SandBlendRange, heightHere);
                 return SandColor.Lerp(SwampColor, t);
             default:             return PlainsColor;
@@ -346,7 +348,7 @@ public partial class TerrainGenerator : Node3D
     // NOISE HELPERS
     // ---------------------------------------------------------
 
-    // Hash a grid cell to a float in [0,1)
+    // Hashes a grid cell into a float in [0,1)
     static float Hash01(int x, int y, int seed)
     {
         unchecked
@@ -358,7 +360,7 @@ public partial class TerrainGenerator : Node3D
         }
     }
 
-    // Worley noise: distances to the nearest and second-nearest jittered cell points (in cell units)
+    // Worley noise, gives the distances to the nearest and second nearest jittered cell points (in cell units)
     static void Worley(Vector2 p, float cell, int seed, out float f1, out float f2)
     {
         float gx = p.X / cell, gy = p.Y / cell;
@@ -381,14 +383,14 @@ public partial class TerrainGenerator : Node3D
         f2 = Mathf.Sqrt(d2);
     }
 
-    // Ridged Voronoi: tall along cell borders, low in cell centers, summed over octaves
+    // Ridged Voronoi, tall along the cell borders and low in the cell centers, added up over the octaves
     float MountainRidges(Vector2 p)
     {
         float sum = 0f, amp = 1f, cell = MountainCellSize;
         for (int o = 0; o < MountainOctaves; o++)
         {
             Worley(p, cell, Seed + o * 101, out float f1, out float f2);
-            // f2 - f1 is 0 on borders and grows toward cell centers
+            // f2 - f1 is 0 on the borders and grows toward the cell centers
             float r = 1f - Mathf.SmoothStep(0f, 0.6f, f2 - f1);
             r = Mathf.Pow(r, MountainSharpness);
             sum += amp * r;
@@ -405,10 +407,10 @@ public partial class TerrainGenerator : Node3D
     void GenerateMaps(int imgSize, float mapSize, out Image heightImg, out Image colorImg)
     {
         var rng = new Random(Seed);
-        // Feature points are placed in the central mapSize area of the (larger) image
+        // The feature points go in the central mapSize area of the (larger) image
         float margin = (imgSize - mapSize) / 2f;
 
-        // --- Biome Voronoi points (your PopulateBiomes) ---
+        // --- Biome Voronoi points (my old PopulateBiomes) ---
         int biomeCount = Math.Max(BlendCount, Width / 2);
         var biomePts = new Vector2[biomeCount];
         var biomeTypes = new Biome[biomeCount];
@@ -419,7 +421,7 @@ public partial class TerrainGenerator : Node3D
             biomeTypes[i] = (Biome)rng.Next(4);
         }
 
-        // --- Height Voronoi points (your PopulateHeights) ---
+        // --- Height Voronoi points (my old PopulateHeights) ---
         var heightPts = new Vector2[HeightPointsAll];
         for (int i = 0; i < HeightPointsAll; i++)
         {
@@ -437,7 +439,7 @@ public partial class TerrainGenerator : Node3D
             FractalOctaves = 5
         };
 
-        // Low frequency noise used to warp biome borders
+        // Low frequency noise I use to warp the biome borders
         var warp = new FastNoiseLite { Seed = Seed + 2, Frequency = 0.004f };
 
         // Noise that makes the coastline irregular
@@ -453,13 +455,13 @@ public partial class TerrainGenerator : Node3D
 
         var heights = new float[imgSize * imgSize];
         var colorBytes = new byte[imgSize * imgSize * 4]; // RGBA8
-        var nd = new float[BlendCount]; // distances to nearest biome points
-        var ni = new int[BlendCount];   // indices of nearest biome points
+        var nd = new float[BlendCount]; // distances to the nearest biome points
+        var ni = new int[BlendCount];   // indices of the nearest biome points
         var w = new float[BlendCount];  // height blend weights
         var wc = new float[BlendCount]; // color blend weights
 
         // Biome map capture
-        var bw = new float[4];          // per-biome-type weight for the current pixel
+        var bw = new float[4];          // weight of each biome type for the current pixel
         _biomeImgSize = imgSize;
         _biomeIds = new byte[imgSize * imgSize];
         _biomeWeights = new byte[imgSize * imgSize * 4];
@@ -473,7 +475,7 @@ public partial class TerrainGenerator : Node3D
                     x + warp.GetNoise2D(x, z) * BorderWarp,
                     z + warp.GetNoise2D(x + 1000, z + 1000) * BorderWarp);
 
-                // Three nearest biome points, kept sorted
+                // The three nearest biome points, kept sorted
                 for (int k = 0; k < BlendCount; k++) { nd[k] = float.MaxValue; ni[k] = 0; }
                 for (int i = 0; i < biomeCount; i++)
                 {
@@ -496,14 +498,14 @@ public partial class TerrainGenerator : Node3D
                 }
                 for (int k = 0; k < BlendCount; k++) nd[k] = Mathf.Sqrt(nd[k]);
 
-                // 0 on biome borders, ~1 near a biome center, then softened
+                // 0 on the biome borders and about 1 near a biome center, then softened
                 float rawMult = nd[1] > 0f ? (nd[1] - nd[0]) / nd[1] : 1f;
                 float multiplier = Mathf.Lerp(BorderFloor, 1f, Mathf.SmoothStep(0f, 0.6f, rawMult));
 
-                // Mountains use the unsoftened value, like your C++: 0 at the biome edge, ~1 at the center
+                // Mountains use the unsoftened value like my C++ version, 0 at the biome edge and about 1 at the center
                 float mountainFactor = Mathf.Pow(rawMult, MountainFalloff);
 
-                // Nearest height points (first 10, and all 40)
+                // Nearest height points (the first 10, and all 40)
                 float near10 = float.MaxValue, near40 = float.MaxValue;
                 for (int i = 0; i < HeightPointsAll; i++)
                 {
@@ -514,8 +516,8 @@ public partial class TerrainGenerator : Node3D
                 near10 = Mathf.Sqrt(near10);
                 near40 = Mathf.Sqrt(near40);
 
-                // Blend the nearby biomes: the nearest has weight 1, others fade out
-                // as they get farther than the nearest by BlendWidth
+                // Blend the nearby biomes. The nearest one has weight 1 and the others fade out
+                // as they get farther than the nearest one by BlendWidth
                 float wSum = 0f, wcSum = 0f;
                 for (int k = 0; k < BlendCount; k++)
                 {
@@ -528,7 +530,7 @@ public partial class TerrainGenerator : Node3D
                     wSum += w[k];
                 }
 
-                // Only compute the (more expensive) ridges if a mountain is part of the blend
+                // Only compute the ridges (more expensive) if a mountain is part of the blend
                 float ridges = 0f;
                 for (int k = 0; k < BlendCount; k++)
                 {
@@ -564,7 +566,7 @@ public partial class TerrainGenerator : Node3D
                 float dn = detail.GetNoise2D(x, z);
                 h += dn * roughness;
 
-                // Island mask: land in the middle, sloping down to the ocean floor
+                // Island mask, land in the middle that slopes down to the ocean floor
                 float dist = new Vector2(x, z).DistanceTo(center);
                 dist += coast.GetNoise2D(x, z) * islandR * CoastWarp;
                 float mask = 1f - Mathf.SmoothStep(CoastFalloffStart, 1f, dist / islandR);
@@ -573,7 +575,7 @@ public partial class TerrainGenerator : Node3D
                 int pixel = z * imgSize + x;
                 heights[pixel] = h;
 
-                // Record biome info. Open sea (low and outside the island) counts as Ocean.
+                // Record the biome info. Open sea (low and outside the island) counts as Ocean.
                 int bestBiome = 0;
                 for (int i = 1; i < 4; i++)
                     if (bw[i] > bw[bestBiome]) bestBiome = i;
@@ -588,17 +590,17 @@ public partial class TerrainGenerator : Node3D
                         : (byte)Mathf.Clamp(Mathf.RoundToInt(bw[i] * 255f), 0, 255);
                 }
 
-                // Beach: fade to sand near and below the waterline
+                // Beach, fade to sand near and below the waterline
                 float beach = 1f - Mathf.SmoothStep(WaterLevel, WaterLevel + BeachHeight, h);
                 cr = Mathf.Lerp(cr, SandColor.R, beach);
                 cg = Mathf.Lerp(cg, SandColor.G, beach);
                 cb = Mathf.Lerp(cb, SandColor.B, beach);
 
-                // Slight brightness variation so flat areas aren't a single solid color
+                // A little brightness variation so flat areas aren't one solid color
                 float shade = 1f + dn * ColorVariation;
                 float fr = cr * shade, fg = cg * shade, fb = cb * shade;
 
-                // Sea floor: darken with distance from the island, then fade to a flat blue at the terrain edge
+                // Sea floor, darken it with distance from the island then fade to a flat blue at the terrain edge
                 float rdist = new Vector2(x, z).DistanceTo(center);
                 float u = Mathf.Clamp((rdist - islandR) / (imgSize * 0.5f - islandR), 0f, 1f);
                 float under = 1f - Mathf.SmoothStep(WaterLevel - 4f, WaterLevel + 2f, h); // 1 underwater, 0 on land
@@ -618,12 +620,12 @@ public partial class TerrainGenerator : Node3D
         Erode(heights, imgSize);
         SmoothHeights(heights, imgSize, HeightSmoothing);
 
-        // Pack floats into a single-channel 32-bit float image
+        // Pack the floats into a single channel 32 bit float image
         var bytes = new byte[heights.Length * sizeof(float)];
         Buffer.BlockCopy(heights, 0, bytes, 0, bytes.Length);
         heightImg = Image.CreateFromData(imgSize, imgSize, false, Image.Format.Rf, bytes);
 
-        // Smooth out hard color edges, then build the color map (same size as the height image)
+        // Smooth out the hard color edges, then build the color map (same size as the height image)
         BlurColors(colorBytes, imgSize, ColorBlurRadius);
         colorImg = Image.CreateFromData(imgSize, imgSize, false, Image.Format.Rgba8, colorBytes);
     }
@@ -632,7 +634,7 @@ public partial class TerrainGenerator : Node3D
     // POST PROCESSING
     // ---------------------------------------------------------
 
-    // Box blur on the RGBA8 color buffer (alpha untouched), horizontal then vertical
+    // Box blur on the RGBA8 color buffer (alpha is left alone), horizontal then vertical
     static void BlurColors(byte[] c, int size, int radius)
     {
         if (radius <= 0) return;
@@ -665,7 +667,7 @@ public partial class TerrainGenerator : Node3D
         }
     }
 
-    // Separable box blur on the heights; removes sharp steps and one-pixel notches
+    // Separable box blur on the heights, it removes sharp steps and one pixel notches
     static void SmoothHeights(float[] h, int size, int radius)
     {
         if (radius <= 0) return;
@@ -693,7 +695,7 @@ public partial class TerrainGenerator : Node3D
         }
     }
 
-    // Thermal erosion: cells steeper than Talus shed material to lower neighbours
+    // Thermal erosion, cells steeper than Talus shed material onto their lower neighbours
     void Erode(float[] h, int size)
     {
         if (ErosionIterations <= 0) return;
@@ -718,7 +720,7 @@ public partial class TerrainGenerator : Node3D
                     for (int n = 0; n < 8; n++)
                     {
                         float diff = hc - h[(z + dz[n]) * size + (x + dx[n])];
-                        // Slope threshold scales with neighbour distance
+                        // The slope threshold scales with how far away the neighbour is
                         float excess = diff - Talus * dist[n];
                         if (excess > 0f)
                         {
@@ -728,7 +730,7 @@ public partial class TerrainGenerator : Node3D
                     }
                     if (total <= 0f) continue;
 
-                    // Move a fraction of the largest excess, split by how steep each neighbour is
+                    // Move a fraction of the largest excess, split up by how steep each neighbour is
                     float moving = ErosionRate * maxDiff * 0.2f;
                     for (int n = 0; n < 8; n++)
                     {
@@ -752,7 +754,7 @@ public partial class TerrainGenerator : Node3D
     // QUERIES
     // ---------------------------------------------------------
 
-    // Replaces ChunkMap::getHeight
+    // This replaces ChunkMap::getHeight from my old project
     public float GetHeightAt(float x, float z)
     {
         var data = _terrain.Get("data").AsGodotObject();

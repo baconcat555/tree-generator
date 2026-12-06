@@ -10,6 +10,7 @@ public enum BiomeType
     Ocean = 4
 }
 
+// The biome map that TerrainGenerator saves, so TreePlacer can ask what biome is at any spot.
 [Tool]
 [GlobalClass]
 public partial class BiomeMapData : Resource
@@ -20,10 +21,10 @@ public partial class BiomeMapData : Resource
     [Export] public Vector2 MapSize { get; set; }
 
     [ExportGroup("Biome Data")]
-    // One byte per cell: the dominant BiomeType
+    // One byte per cell, the biome that wins in that cell
     [Export] public byte[] Biomes { get; set; } = Array.Empty<byte>();
 
-    // Four bytes per cell (Desert, Plains, Mountain, Swamp), 0..255 = 0..1 blend weight
+    // Four bytes per cell (Desert, Plains, Mountain, Swamp). 0..255 maps to a 0..1 blend weight
     [Export] public byte[] Weights { get; set; } = Array.Empty<byte>();
 
     private Vector2 Spacing =>
@@ -43,7 +44,7 @@ public partial class BiomeMapData : Resource
             Weights.Length == count * 4;
     }
 
-    /// <summary>Dominant biome at a world position (nearest cell).</summary>
+    /// <summary>The main biome at a world position, taken from the nearest cell.</summary>
     public BiomeType SampleBiome(Vector3 worldPosition)
     {
         if (!IsValid())
@@ -64,7 +65,7 @@ public partial class BiomeMapData : Resource
     /// <summary>
     /// Smooth blend weights at a world position.
     /// X = Desert, Y = Plains, Z = Mountain, W = Swamp.
-    /// Weights are all 0 over open ocean.
+    /// Over open ocean they are all 0.
     /// </summary>
     public Vector4 SampleWeights(Vector3 worldPosition)
     {
@@ -92,7 +93,7 @@ public partial class BiomeMapData : Resource
         return new Vector4(desert, plains, mountain, swamp);
     }
 
-    /// <summary>Weight of one biome (0..1) at a world position. Ocean returns 1 or 0.</summary>
+    /// <summary>How much of one biome is at a world position (0..1). Ocean is just 1 or 0.</summary>
     public float SampleBiomeWeight(Vector3 worldPosition, BiomeType biome)
     {
         if (biome == BiomeType.Ocean)

@@ -5,11 +5,11 @@ using System.Text;
 using Godot;
 
 /// <summary>
-/// Exports a tree resource (TreeInstanceData) as a binary STL, tuned for 3D printing.
-/// Use the node's "Export STL" button in the editor, or call
+/// Exports a tree resource (TreeInstanceData) as a binary STL, set up for 3D printing.
+/// I use the node's "Export STL" button in the editor, or call
 /// TreeStlExporter.Export(tree, path, options) from code.
 ///
-/// The STL is in the tree's own space: trunk at the origin, upright, with no
+/// The STL is in the tree's own space, trunk at the origin and upright, with no
 /// scene position or RotationAngle applied. The lowest point ends up at Z=0 (or Y=0).
 /// </summary>
 [Tool]
@@ -17,32 +17,32 @@ public partial class TreeStlExporter : Node
 {
     [Export] public TreeInstanceData TreeResource { get; set; }
 
-    // Leave empty to save next to the tree resource (same name, .stl)
+    // Leave empty to save it next to the tree resource (same name, .stl)
     [Export(PropertyHint.GlobalSaveFile, "*.stl")]
     public string OutputPath { get; set; } = "";
 
     [ExportGroup("Size")]
-    // If > 0, the tree is scaled so its height is exactly this many mm (Scale is ignored).
+    // If this is above 0 the tree gets scaled so its height is exactly this many mm (Scale is ignored).
     [Export] public float TargetHeightMm { get; set; } = 120f;
-    // Used only when TargetHeightMm is 0. STL has no units (slicers read mm).
+    // Only used when TargetHeightMm is 0. STL has no units (slicers read it as mm).
     [Export] public float Scale { get; set; } = 1f;
 
     [ExportGroup("Printability")]
-    // Radius added to every branch (mm). Thinnest branches end up about 2x this wide.
-    // 0 disables. ~0.4 suits a 0.4 mm nozzle.
+    // Radius added to every branch (mm). The thinnest branches end up about 2x this wide.
+    // 0 turns it off. About 0.4 works for a 0.4 mm nozzle.
     [Export] public float ThickenMm { get; set; } = 0.4f;
-    // Disconnected pieces whose largest dimension is below this (mm) are deleted. 0 disables.
+    // Disconnected pieces whose largest dimension is smaller than this (mm) get deleted. 0 turns it off.
     [Export] public float RemoveSmallPartsMm { get; set; } = 3f;
     [Export] public bool AddBase { get; set; } = true;
-    // 0 = automatic (based on the trunk footprint)
+    // 0 is automatic (based on the trunk footprint)
     [Export] public float BaseRadiusMm { get; set; } = 0f;
     [Export] public float BaseThicknessMm { get; set; } = 2f;
 
     [ExportGroup("Orientation")]
-    // Godot is Y-up; most slicers and CAD tools are Z-up
+    // Godot is Y up but most slicers and CAD tools are Z up
     [Export] public bool ZUp { get; set; } = true;
-    // The mesh is auto-oriented outward, so this should rarely be needed.
-    // Turn on only if the final model still looks inside-out in your slicer.
+    // The mesh gets auto oriented outward so I should rarely need this.
+    // Only turn this on if the final model still looks inside out in my slicer.
     [Export] public bool FlipWinding { get; set; } = false;
 
     [ExportToolButton("Export STL")]
@@ -148,7 +148,7 @@ public partial class TreeStlExporter : Node
     // Mesh resolution
     // ------------------------------------------------------------------
 
-    // Prefer the saved mesh; otherwise rebuild it from the word (or the parameters)
+    // Use the saved mesh if there is one, otherwise rebuild it from the word (or the parameters)
     private static Mesh ResolveMesh(TreeInstanceData tree)
     {
         if (tree == null)
@@ -184,8 +184,8 @@ private static bool BuildPrintMeshCore(Mesh mesh, StlOptions o, List<Vector3> ve
     if (faces.Length < 3)
         return false;
 
-    // 1. Convert axes. Godot front faces are clockwise; swap b/c so the
-    //    working mesh is counter-clockwise (outward normal = cross product).
+    // 1. Convert the axes. Godot front faces are clockwise so I swap b and c so the
+    //    working mesh is counter-clockwise (the outward normal is the cross product).
     var pts = new Vector3[faces.Length];
     for (int i = 0; i + 2 < faces.Length; i += 3)
     {
@@ -221,7 +221,7 @@ private static bool BuildPrintMeshCore(Mesh mesh, StlOptions o, List<Vector3> ve
     for (int i = 0; i < pts.Length; i++)
         pts[i] *= scale;
 
-    // 3. Weld vertices (needed for connectivity and smooth thickening)
+    // 3. Weld the vertices (needed for connectivity and smooth thickening)
     var lookup = new Dictionary<(long, long, long), int>();
     const float weldStep = 0.001f; // mm
 
@@ -248,7 +248,7 @@ private static bool BuildPrintMeshCore(Mesh mesh, StlOptions o, List<Vector3> ve
     if (idx.Count == 0)
         return false;
 
-    // 4. Make sure the winding points outward (signed volume must be positive)
+    // 4. Make sure the winding points outward (the signed volume has to be positive)
     if (SignedVolume(verts, idx) < 0f)
     {
         for (int i = 0; i < idx.Count; i += 3)
@@ -259,16 +259,16 @@ private static bool BuildPrintMeshCore(Mesh mesh, StlOptions o, List<Vector3> ve
     if (o.RemoveSmallPartsMm > 0f)
         RemoveSmallComponents(verts, idx, o.RemoveSmallPartsMm);
 
-    // 6. Thicken: push every vertex outward along its smooth normal
+    // 6. Thicken, push every vertex outward along its smooth normal
     if (o.ThickenMm > 0f)
         Thicken(verts, idx, o.ThickenMm);
 
-    // 7. Drop to the bed, then add a base
+    // 7. Drop it to the bed, then add a base
     float minUp = float.MaxValue;
     foreach (Vector3 v in verts)
         minUp = Math.Min(minUp, Up(v, o.ZUp));
 
-    // Trunk footprint radius: farthest horizontal extent among the lowest vertices
+    // Trunk footprint radius, the farthest horizontal reach among the lowest vertices
     float footprint = 0f;
     float footprintBand = minUp + Math.Max(0.5f, height * scale * 0.02f);
     foreach (Vector3 v in verts)
@@ -285,7 +285,7 @@ private static bool BuildPrintMeshCore(Mesh mesh, StlOptions o, List<Vector3> ve
         float radius = o.BaseRadiusMm > 0f ? o.BaseRadiusMm : footprint * 2f + 2f;
         AddBaseDisc(verts, idx, radius, o.BaseThicknessMm, o.ZUp);
 
-        // Re-drop so the bottom of the base sits at 0
+        // Drop it again so the bottom of the base sits at 0
         for (int i = 0; i < verts.Count; i++)
             verts[i] = ShiftUp(verts[i], o.BaseThicknessMm, o.ZUp);
     }
@@ -293,7 +293,7 @@ private static bool BuildPrintMeshCore(Mesh mesh, StlOptions o, List<Vector3> ve
     return idx.Count > 0;
 }
 
-    // Y-up -> Z-up is a proper rotation (+90 degrees about X), so winding is preserved
+    // Y up to Z up is a proper rotation (+90 degrees about X) so the winding stays the same
     private static Vector3 ConvertAxes(Vector3 v, bool zUp)
         => zUp ? new Vector3(v.X, -v.Z, v.Y) : v;
 
@@ -385,7 +385,7 @@ private static bool BuildPrintMeshCore(Mesh mesh, StlOptions o, List<Vector3> ve
     {
         var normals = new Vector3[verts.Count];
 
-        // Area-weighted (the cross product's length is proportional to area)
+        // Weighted by area (the cross product's length is proportional to the area)
         for (int i = 0; i < idx.Count; i += 3)
         {
             Vector3 a = verts[idx[i]], b = verts[idx[i + 1]], c = verts[idx[i + 2]];
@@ -405,17 +405,17 @@ private static bool BuildPrintMeshCore(Mesh mesh, StlOptions o, List<Vector3> ve
     private static void AddBaseDisc(List<Vector3> verts, List<int> idx, float radius, float thickness, bool zUp)
     {
         const int segments = 64;
-        const float overlap = 0.5f; // sinks into the trunk so the shells fuse in the slicer
+        const float overlap = 0.5f; // sinks into the trunk so the shells fuse together in the slicer
 
-        // Built in Z-up space (u = height), then mapped to the output space
+        // Built in Z up space (u is height), then mapped to the output space
         Vector3 Map(float x, float y, float u) => zUp ? new Vector3(x, y, u) : new Vector3(x, u, -y);
 
         float bottom = -thickness;
         float top = overlap;
 
         int baseIndex = verts.Count;
-        int bc = baseIndex;     // bottom centre
-        int tc = baseIndex + 1; // top centre
+        int bc = baseIndex;     // bottom center
+        int tc = baseIndex + 1; // top center
         verts.Add(Map(0, 0, bottom));
         verts.Add(Map(0, 0, top));
 
@@ -457,7 +457,7 @@ private static bool BuildPrintMeshCore(Mesh mesh, StlOptions o, List<Vector3> ve
             if (flipWinding)
                 (b, c) = (c, b);
 
-            // Drop zero-area triangles; they have no normal and upset some slicers
+            // Drop the zero area triangles, they have no normal and some slicers don't like them
             Vector3 n = (b - a).Cross(c - a);
             if (n.LengthSquared() < 1e-18f)
                 continue;
@@ -470,7 +470,7 @@ private static bool BuildPrintMeshCore(Mesh mesh, StlOptions o, List<Vector3> ve
         using var stream = new MemoryStream(84 + kept.Count * 50);
         using var writer = new BinaryWriter(stream);
 
-        // 80-byte header (must not start with "solid")
+        // 80 byte header (it can't start with "solid")
         byte[] header = new byte[80];
         byte[] text = Encoding.ASCII.GetBytes("Binary STL exported from Godot TreeStlExporter");
         Array.Copy(text, header, Math.Min(text.Length, header.Length));
