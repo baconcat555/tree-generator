@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BiomeMapData" format=4 uid="uid://c0ewrcdmmplfu"]
 
-[ext_resource type="Script" uid="uid://benwdwg8vdjr7" path="res://BiomeMapData.cs" id="1_rb4mb"]
+[ext_resource type="Script" uid="uid://benwdwg8vdjr7" path="res://Scripts/Terrain/BiomeMapData.cs" id="1_rb4mb"]
 
 [resource]
 script = ExtResource("1_rb4mb")

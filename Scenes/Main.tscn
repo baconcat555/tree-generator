@@ -1,0 +1,197 @@
+[gd_scene format=3 uid="uid://c71i2u6i4pcm5"]
+
+[ext_resource type="Script" uid="uid://cq4uxo8wjxmea" path="res://Scripts/Terrain/TerrainGenerator.cs" id="1_lgr22"]
+[ext_resource type="PackedScene" uid="uid://domhm87hbhbg1" path="res://demo/components/Player.tscn" id="2_3dxm6"]
+[ext_resource type="PackedScene" uid="uid://bb2lp50sjndus" path="res://demo/components/Environment.tscn" id="3_lgr22"]
+[ext_resource type="PackedScene" uid="uid://d2jihfohphuue" path="res://demo/components/UI.tscn" id="4_trn2v"]
+[ext_resource type="Script" uid="uid://brh8x1wnycrl5" path="res://demo/src/RuntimeNavigationBaker.gd" id="5_03owx"]
+[ext_resource type="Script" uid="uid://cb2vykgi2tck3" path="res://Scripts/Terrain/Wind/WindFieldSolver.cs" id="6_lgr22"]
+[ext_resource type="Script" uid="uid://cfks0t72e5tcb" path="res://Scripts/Terrain/Wind/WindFieldVisualizer.cs" id="7_trn2v"]
+[ext_resource type="Resource" uid="uid://dresps85pa1vd" path="res://Resources/WindFieldData.tres" id="8_trn2v"]
+[ext_resource type="Script" uid="uid://cpt8p32gdlrla" path="res://Scripts/Tree/TreePlacer.cs" id="9_20pc6"]
+[ext_resource type="Resource" uid="uid://c0ewrcdmmplfu" path="res://Resources/BiomeMapData.tres" id="10_5vvyt"]
+[ext_resource type="Resource" uid="uid://bsnawx1rvgn6d" path="res://Trees/TreeCollection.tres" id="11_c6i3y"]
+[ext_resource type="Texture2D" uid="uid://cdgj85drieou4" path="res://icon.svg" id="11_fpfj3"]
+[ext_resource type="Script" uid="uid://bj1d7nlvttjwe" path="res://Scripts/Tree/TreeParameters.cs" id="11_j4qnp"]
+[ext_resource type="Resource" uid="uid://cmwke6nnarq4x" path="res://Trees/Exported/Plains_001.tres" id="12_j4qnp"]
+[ext_resource type="Resource" uid="uid://d0ekqp4qroh4x" path="res://Trees/EvolvedTrees.tres" id="12_sc1dx"]
+[ext_resource type="Resource" uid="uid://c0ig0vg7ivbas" path="res://Trees/Exported/Mountain_001.tres" id="13_fpfj3"]
+[ext_resource type="Resource" uid="uid://c618s7cg2hp76" path="res://Trees/Exported/Swamp_002.tres" id="16_sc1dx"]
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_wkp8b"]
+geometry_parsed_geometry_type = 1
+agent_height = 2.0
+agent_max_slope = 30.0
+
+[sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_fos0i"]
+_shader_parameters = {
+&"bias_distance": null,
+&"blend_sharpness": null,
+&"depth_blur": null,
+&"distant_normal_scale": null,
+&"flat_terrain_normals": null,
+&"general_uniforms": null,
+&"mipmap_bias": null,
+&"mipmaps": null,
+&"private": null
+}
+world_background = 0
+show_checkered = true
+show_colormap = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3dxm6"]
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+backlight_enabled = true
+backlight = Color(0.5, 0.5, 0.5, 1)
+distance_fade_mode = 1
+distance_fade_min_distance = 128.0
+distance_fade_max_distance = 96.0
+metadata/terrain3d_generated_material = true
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_lgr22"]
+generated_type = 1
+height_offset = 0.5
+density = 10.0
+material_override = SubResource("StandardMaterial3D_3dxm6")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DAssets" id="Terrain3DAssets_trn2v"]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_lgr22")])
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trn2v"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_03owx"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wkp8b"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_20pc6"]
+
+[sub_resource type="Resource" id="Resource_2gh4u"]
+script = ExtResource("11_j4qnp")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j2ny4"]
+albedo_color = Color(0.3529412, 0.2509804, 0.1882353, 1)
+roughness = 0.95
+
+[node name="Node3D" type="Node3D" unique_id=1316145129]
+script = ExtResource("1_lgr22")
+Width = 20
+Seed = 261428274
+DetailFrequency = 0.001
+SeaEdgeColor = Color(0, 0.18410647, 0.30948797, 1)
+MountainRidgeHeight = 80.0
+MountainCellSize = 110.0
+HeightSmoothing = 5
+DesertColor = Color(0.9490196, 0.92941177, 0.54901963, 1)
+SandColor = Color(0.9490196, 0.92941177, 0.54901963, 1)
+SandBlendRange = 2.0
+ColorBlurRadius = 1
+
+[node name="Player" parent="." unique_id=1932903366 instance=ExtResource("2_3dxm6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 50, 0)
+visible = false
+
+[node name="Environment" parent="." unique_id=559244765 instance=ExtResource("3_lgr22")]
+
+[node name="UI" parent="." unique_id=1893798480 instance=ExtResource("4_trn2v")]
+
+[node name="RuntimeNavigationBaker" type="Node" parent="." unique_id=3612643]
+script = ExtResource("5_03owx")
+enabled = false
+template = SubResource("NavigationMesh_wkp8b")
+
+[node name="RunThisSceneLabel3D" type="Label3D" parent="." unique_id=1696956282]
+visible = false
+pixel_size = 0.001
+billboard = 1
+no_depth_test = true
+fixed_size = true
+text = "Run This Scene"
+font_size = 64
+outline_size = 10
+
+[node name="Terrain3D_store" type="Terrain3D" parent="." unique_id=269814963]
+data_directory = "res://Terrain Storage"
+material = SubResource("Terrain3DMaterial_fos0i")
+assets = SubResource("Terrain3DAssets_trn2v")
+displacement_sharpness = 0.5
+show_checkered = true
+show_colormap = true
+top_level = true
+metadata/_edit_lock_ = true
+
+[node name="WindFieldSolver" type="Node3D" parent="." unique_id=177228226 node_paths=PackedStringArray("TerrainNode")]
+script = ExtResource("6_lgr22")
+TerrainNode = NodePath("../Terrain3D_store")
+Resolution = 512
+RandomSeed = 1
+LargeScaleFrequency = 0.002
+TurbulenceFrequency = 0.015
+SwirlFrequency = 0.005
+DirectionVariation = 0.6
+SpeedVariation = 0.35
+TurbulenceStrength = 3.0
+SwirlStrength = 8.0
+TerrainDeflection = 1.5
+RidgeAcceleration = 1.2
+ValleyChanneling = 0.8
+VerticalWindScale = 0.2
+CalmRegionFrequency = 0.0
+CalmRegionTransition = 0.01
+
+[node name="VisualizeWind" type="Node3D" parent="." unique_id=7495497]
+script = ExtResource("7_trn2v")
+WindData = ExtResource("8_trn2v")
+SampleSpacing = 10.0
+HideZeroWindCells = true
+
+[node name="WindHeatmap" type="MeshInstance3D" parent="VisualizeWind" unique_id=130233698]
+material_override = SubResource("StandardMaterial3D_trn2v")
+mesh = SubResource("ImmediateMesh_03owx")
+
+[node name="WindArrows" type="MeshInstance3D" parent="VisualizeWind" unique_id=184564448]
+material_override = SubResource("StandardMaterial3D_wkp8b")
+mesh = SubResource("ImmediateMesh_20pc6")
+
+[node name="TreePlacer" type="Node3D" parent="." unique_id=491005237 node_paths=PackedStringArray("TerrainNode", "TerrainSettings")]
+script = ExtResource("9_20pc6")
+TerrainNode = NodePath("../Terrain3D_store")
+TerrainSettings = NodePath("..")
+BiomeMap = ExtResource("10_5vvyt")
+WindField = ExtResource("8_trn2v")
+DensityTexture = ExtResource("11_fpfj3")
+TreeCount = 50
+PlacementSeed = 2
+OverrideResolution = true
+VoxelSize = 0.235
+BlendRadius = 0.195
+OverrideIterations = true
+IterationsOverride = 5
+OverrideRadius = true
+TrunkRadiusOverride = 0.415
+MinimumBranchRadiusOverride = 0.065
+EvolvedCollection = ExtResource("12_sc1dx")
+PopulationSize = 25
+Generations = 5
+EliteCount = 1
+TournamentSize = 4
+MutationRate = 0.22
+HeightWeight = 0.5
+Template = SubResource("Resource_2gh4u")
+PlainsTemplate = ExtResource("12_j4qnp")
+MountainTemplate = ExtResource("13_fpfj3")
+SwampTemplate = ExtResource("16_sc1dx")
+RandomizeTreeSeeds = true
+LeanPerWindSpeed = 0.01
+TreeMaterial = SubResource("StandardMaterial3D_j2ny4")
+Collection = ExtResource("11_c6i3y")
