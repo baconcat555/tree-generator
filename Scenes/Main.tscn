@@ -11,7 +11,6 @@
 [ext_resource type="Script" uid="uid://cpt8p32gdlrla" path="res://Scripts/Tree/TreePlacer.cs" id="9_20pc6"]
 [ext_resource type="Resource" uid="uid://c0ewrcdmmplfu" path="res://Resources/BiomeMapData.tres" id="10_5vvyt"]
 [ext_resource type="Resource" uid="uid://bsnawx1rvgn6d" path="res://Trees/TreeCollection.tres" id="11_c6i3y"]
-[ext_resource type="Texture2D" uid="uid://cdgj85drieou4" path="res://icon.svg" id="11_fpfj3"]
 [ext_resource type="Script" uid="uid://bj1d7nlvttjwe" path="res://Scripts/Tree/TreeParameters.cs" id="11_j4qnp"]
 [ext_resource type="Resource" uid="uid://cmwke6nnarq4x" path="res://Trees/Exported/Plains_001.tres" id="12_j4qnp"]
 [ext_resource type="Resource" uid="uid://d0ekqp4qroh4x" path="res://Trees/EvolvedTrees.tres" id="12_sc1dx"]
@@ -75,6 +74,23 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 
 [sub_resource type="ImmediateMesh" id="ImmediateMesh_20pc6"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_erwvk"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_2w5on"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_346fj"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_0sclb"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_sxkr1"]
+load_path = "res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex"
 
 [sub_resource type="Resource" id="Resource_2gh4u"]
 script = ExtResource("11_j4qnp")
@@ -163,13 +179,21 @@ mesh = SubResource("ImmediateMesh_03owx")
 material_override = SubResource("StandardMaterial3D_wkp8b")
 mesh = SubResource("ImmediateMesh_20pc6")
 
+[node name="@MeshInstance3D@19917" type="MeshInstance3D" parent="VisualizeWind" unique_id=2120437114]
+material_override = SubResource("StandardMaterial3D_erwvk")
+mesh = SubResource("ImmediateMesh_2w5on")
+
+[node name="@MeshInstance3D@19918" type="MeshInstance3D" parent="VisualizeWind" unique_id=509272135]
+material_override = SubResource("StandardMaterial3D_346fj")
+mesh = SubResource("ImmediateMesh_0sclb")
+
 [node name="TreePlacer" type="Node3D" parent="." unique_id=491005237 node_paths=PackedStringArray("TerrainNode", "TerrainSettings")]
 script = ExtResource("9_20pc6")
 TerrainNode = NodePath("../Terrain3D_store")
 TerrainSettings = NodePath("..")
 BiomeMap = ExtResource("10_5vvyt")
 WindField = ExtResource("8_trn2v")
-DensityTexture = ExtResource("11_fpfj3")
+DensityTexture = SubResource("CompressedTexture2D_sxkr1")
 TreeCount = 50
 PlacementSeed = 2
 OverrideResolution = true
