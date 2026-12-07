@@ -4,10 +4,8 @@ using System.Globalization;
 using System.Text;
 using Godot;
 
-/// <summary>
 /// Writes the GA data to CSV so I can plot it later. Call LogGeneration once per generation.
 /// It flushes after every generation, so if a run crashes or I cancel it the data is still there.
-/// </summary>
 public sealed class GaCsvLogger : IDisposable
 {
     public sealed class Entry
@@ -22,8 +20,8 @@ public sealed class GaCsvLogger : IDisposable
     public string IndividualsPath { get; }
     public string GenerationsPath { get; }
 
-    /// <param name="folder">e.g. "res://GA_Logs" or "user://ga"</param>
-    /// <param name="runName">Prefix for the files. If it's empty I use a timestamp so runs never overwrite each other.</param>
+    /// folder: e.g. "res://GA_Logs" or "user://ga"
+    /// runName: Prefix for the files. If it's empty I use a timestamp so runs never overwrite each other.
     public GaCsvLogger(string folder, string runName = "")
     {
         if (string.IsNullOrWhiteSpace(runName))
@@ -51,12 +49,10 @@ public sealed class GaCsvLogger : IDisposable
         GD.Print($"GA logging to {IndividualsPath} and {GenerationsPath}");
     }
 
-    /// <summary>
     /// Logs one generation. 'population' should hold every individual that got scored.
     /// The top 'eliteCount' entries after sorting by fitness get flagged as elites
     /// (pass 0 if I'm not using elitism).
     /// 'treeId' lets one file hold GA runs for many trees (-1 for a single run).
-    /// </summary>
     public void LogGeneration(int treeId, int generation, IReadOnlyList<Entry> population, int eliteCount = 0)
     {
         int n = population.Count;

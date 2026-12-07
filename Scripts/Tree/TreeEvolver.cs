@@ -39,10 +39,8 @@ public static class TreeEvolver
     // Angle genes wrap around (359 goes to 2) instead of clamping at the ends
     private static readonly HashSet<string> CircularGenes = new() { "LeanAzimuth", "Divergence" };
 
-    /// <summary>
     /// The RotationAngle (degrees) that makes the wind blow along the tree's local +X.
     /// Returns null if there isn't any real horizontal wind.
-    /// </summary>
     public static float? WindAlignedYaw(Vector3 wind)
     {
         if (new Vector2(wind.X, wind.Z).Length() < 1e-3f)
@@ -52,12 +50,10 @@ public static class TreeEvolver
         return Mathf.PosMod(yaw, 360f);
     }
 
-    /// <summary>
     /// The genetic algorithm entry point. It points the tree into the wind, then evolves the shape
     /// genes for this spot and writes the best ones back into 'template'
     /// (a copy for each tree, so it's safe to change).
     /// If options is null it just gives the template back unchanged.
-    /// </summary>
     public static TreeParameters Evolve(Vector3 wind, Vector3 normal, TreeParameters template, Options o = null)
     {
         // 'normal' isn't scored yet. Trees grow along world up so the slope doesn't change the wire.
@@ -99,7 +95,7 @@ if (o.AlignToWind && WindAlignedYaw(wind) is float yaw)
             circular[i] = CircularGenes.Contains(defs[i].Name);
         }
 
-        // ---- Initial population: the template plus some scattered copies of it ----
+        // Initial population: the template plus some scattered copies of it
         float[] seedGenes = template.GetGenes();
         for (int i = 0; i < geneCount; i++)
             seedGenes[i] = Fit(defs[i], seedGenes[i]);
@@ -183,10 +179,6 @@ if (o.AlignToWind && WindAlignedYaw(wind) is float yaw)
         template.SetGenes(bestGenes);
         return template;
     }
-
-    // ------------------------------------------------------------------
-    // Breeding
-    // ------------------------------------------------------------------
 
     private static float[][] NextGeneration(
         float[][] genomes, TreeFitness.Result[] results, GeneDefinition[] defs,

@@ -1,11 +1,9 @@
 using Godot;
 
-/// <summary>
 /// One placed tree. It holds where the tree is, the wind and terrain it grew in, the
 /// L-system word that made it, and the mesh built from that word.
 /// The mesh gets saved as its own .res file in the output folder and this resource
 /// just points to it, which keeps the .tres small and lets me reuse the meshes.
-/// </summary>
 [Tool]
 [GlobalClass]
 public partial class TreeInstanceData : Resource

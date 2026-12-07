@@ -1,11 +1,9 @@
 using System;
 using Godot;
 
-/// <summary>
 /// One evolvable parameter. It has a name, an allowed range, and a way to read and write it
 /// on a TreeParameters. The list in TreeParameters.GeneDefinitions is the
 /// one place that defines the genome layout.
-/// </summary>
 public sealed class GeneDefinition
 {
     public string Name { get; }
@@ -52,7 +50,7 @@ public sealed class GeneDefinition
 [GlobalClass]
 public partial class TreeParameters : Resource
 {
-    // ---------- Inspector buttons ----------
+    // Inspector buttons
     [ExportToolButton("Shuffle Parameters")]
     public Callable ShuffleButton => Callable.From(Shuffle);
 
@@ -144,7 +142,6 @@ public partial class TreeParameters : Resource
     [Export(PropertyHint.Range, "0,0.3,0.005")]
     public float BlendRadius { get; set; } = 0.08f;
 
-    // ------------------------------------------------------------------
     // Genome (for the genetic algorithm)
     //
     // All the parameters the L-system generator reads, plus RotationAngle.
@@ -154,7 +151,6 @@ public partial class TreeParameters : Resource
     // Min and Max follow the inspector ranges. TrunkLength, TrunkRadius and
     // MinimumBranchRadius don't have a range hint, so I picked their bounds here.
     // Group lets me choose which genes a given algorithm varies.
-    // ------------------------------------------------------------------
 
     public static readonly GeneDefinition[] GeneDefinitions =
     {
@@ -190,7 +186,7 @@ public partial class TreeParameters : Resource
 
     public static int GeneCount => GeneDefinitions.Length;
 
-    /// <summary>The current gene values, in GeneDefinitions order.</summary>
+    /// The current gene values, in GeneDefinitions order.
     public float[] GetGenes()
     {
         float[] genes = new float[GeneDefinitions.Length];
@@ -199,10 +195,8 @@ public partial class TreeParameters : Resource
         return genes;
     }
 
-    /// <summary>
     /// Writes the gene values back into this resource, in GeneDefinitions order.
     /// Each value gets clamped to its gene's range and integer genes get rounded.
-    /// </summary>
     public void SetGenes(float[] genes)
     {
         if (genes == null || genes.Length != GeneDefinitions.Length)
@@ -218,10 +212,8 @@ public partial class TreeParameters : Resource
         EmitChanged();
     }
 
-    /// <summary>
     /// A copy of this resource with the genes applied. Anything that isn't a gene
     /// (the Mesh Generation settings) just carries over as is.
-    /// </summary>
     public TreeParameters WithGenes(float[] genes)
     {
         var copy = (TreeParameters)Duplicate();
@@ -229,7 +221,7 @@ public partial class TreeParameters : Resource
         return copy;
     }
 
-    // ---------- Shuffle ----------
+    // Shuffle
     public void Shuffle()
     {
         var rng = new RandomNumberGenerator();
@@ -260,7 +252,7 @@ public partial class TreeParameters : Resource
         EmitChanged();
     }
 
-    // ---------- Reset ----------
+    // Reset
     public void ResetToDefaults()
     {
         // A new instance already has the default values from the initializers.

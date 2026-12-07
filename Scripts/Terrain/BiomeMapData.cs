@@ -44,7 +44,7 @@ public partial class BiomeMapData : Resource
             Weights.Length == count * 4;
     }
 
-    /// <summary>The main biome at a world position, taken from the nearest cell.</summary>
+    /// The main biome at a world position, taken from the nearest cell.
     public BiomeType SampleBiome(Vector3 worldPosition)
     {
         if (!IsValid())
@@ -62,11 +62,9 @@ public partial class BiomeMapData : Resource
         return (BiomeType)Biomes[z * Resolution + x];
     }
 
-    /// <summary>
     /// Smooth blend weights at a world position.
     /// X = Desert, Y = Plains, Z = Mountain, W = Swamp.
     /// Over open ocean they are all 0.
-    /// </summary>
     public Vector4 SampleWeights(Vector3 worldPosition)
     {
         if (!IsValid())
@@ -93,7 +91,7 @@ public partial class BiomeMapData : Resource
         return new Vector4(desert, plains, mountain, swamp);
     }
 
-    /// <summary>How much of one biome is at a world position (0..1). Ocean is just 1 or 0.</summary>
+    /// How much of one biome is at a world position (0..1). Ocean is just 1 or 0.
     public float SampleBiomeWeight(Vector3 worldPosition, BiomeType biome)
     {
         if (biome == BiomeType.Ocean)

@@ -47,7 +47,7 @@ public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches,
         float minRadius = voxel * 0.6f; // anything thinner than this can't be resolved by the grid
         int count = branches.Count;
 
-        // ---------------- Per-segment data ----------------
+        // Per-segment data
         Vector3[] start = new Vector3[count];
         Vector3[] dir = new Vector3[count];
         float[] invLenSq = new float[count];
@@ -100,7 +100,7 @@ public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches,
         int nz = Mathf.CeilToInt((max.Z - min.Z) / voxel);
         int sx = nx + 1, sy = ny + 1, sz = nz + 1;           // grid points
 
-        // ---------------- Per-chain grid bounds ----------------
+        // Per-chain grid bounds
         int chainCount = chains.Count;
         int[][] chainSegs = new int[chainCount][];
         int[] lox = new int[chainCount], hix = new int[chainCount];
@@ -134,7 +134,7 @@ public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches,
             hiz[c] = Math.Min(Mathf.CeilToInt(ghi.Z), sz - 1);
         }
 
-        // ---------------- Distance field ----------------
+        // Distance field
         // Hard union inside one chain and a smooth blend between chains.
         float[] field = new float[sx * sy * sz];
         float farValue = voxel * 4f;
@@ -181,7 +181,7 @@ public static MeshArrays BuildArrays(List<TreeGenerator.BranchSegment> branches,
                     field[i] = farValue;
         });
 
-        // ---------------- Surface nets ----------------
+        // Surface nets
         List<Vector3> vertices = new();
         List<Vector3> normals = new();
         List<int> indices = new();

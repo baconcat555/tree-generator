@@ -102,10 +102,6 @@ public partial class TerrainGenerator : Node3D
     [ExportToolButton("Save Biome Map")]
     public Callable SaveBiomeMapButton => Callable.From(SaveBiomeMap);
 
-    // ---------------------------------------------------------
-    // LIFECYCLE
-    // ---------------------------------------------------------
-
     public override void _Ready()
     {
         // In the editor it only generates when I press the button
@@ -153,10 +149,6 @@ public partial class TerrainGenerator : Node3D
         }
         _terrain = null;
     }
-
-    // ---------------------------------------------------------
-    // SAVING
-    // ---------------------------------------------------------
 
     public void SaveMesh()
     {
@@ -238,10 +230,6 @@ public partial class TerrainGenerator : Node3D
             GD.PushError($"Failed to save biome map to {BiomeMapSavePath}: {err}");
     }
 
-    // ---------------------------------------------------------
-    // TERRAIN CREATION
-    // ---------------------------------------------------------
-
     Node3D CreateTerrain()
     {
         var terrain = GetNode<Node3D>("Terrain3D_store");
@@ -304,10 +292,6 @@ public partial class TerrainGenerator : Node3D
         return terrain;
     }
 
-    // ---------------------------------------------------------
-    // BIOME HELPERS
-    // ---------------------------------------------------------
-
     // How much height one biome type adds, before the border multiplier
     float BiomeHeight(Biome b, float near10, float near40, float ridges)
     {
@@ -343,10 +327,6 @@ public partial class TerrainGenerator : Node3D
             default:             return PlainsColor;
         }
     }
-
-    // ---------------------------------------------------------
-    // NOISE HELPERS
-    // ---------------------------------------------------------
 
     // Hashes a grid cell into a float in [0,1)
     static float Hash01(int x, int y, int seed)
@@ -400,17 +380,13 @@ public partial class TerrainGenerator : Node3D
         return sum * MountainRidgeHeight;
     }
 
-    // ---------------------------------------------------------
-    // MAP GENERATION
-    // ---------------------------------------------------------
-
     void GenerateMaps(int imgSize, float mapSize, out Image heightImg, out Image colorImg)
     {
         var rng = new Random(Seed);
         // The feature points go in the central mapSize area of the (larger) image
         float margin = (imgSize - mapSize) / 2f;
 
-        // --- Biome Voronoi points (my old PopulateBiomes) ---
+        // Biome Voronoi points (my old PopulateBiomes)
         int biomeCount = Math.Max(BlendCount, Width / 2);
         var biomePts = new Vector2[biomeCount];
         var biomeTypes = new Biome[biomeCount];
@@ -421,7 +397,7 @@ public partial class TerrainGenerator : Node3D
             biomeTypes[i] = (Biome)rng.Next(4);
         }
 
-        // --- Height Voronoi points (my old PopulateHeights) ---
+        // Height Voronoi points (my old PopulateHeights)
         var heightPts = new Vector2[HeightPointsAll];
         for (int i = 0; i < HeightPointsAll; i++)
         {
@@ -630,10 +606,6 @@ public partial class TerrainGenerator : Node3D
         colorImg = Image.CreateFromData(imgSize, imgSize, false, Image.Format.Rgba8, colorBytes);
     }
 
-    // ---------------------------------------------------------
-    // POST PROCESSING
-    // ---------------------------------------------------------
-
     // Box blur on the RGBA8 color buffer (alpha is left alone), horizontal then vertical
     static void BlurColors(byte[] c, int size, int radius)
     {
@@ -749,10 +721,6 @@ public partial class TerrainGenerator : Node3D
             for (int i = 0; i < h.Length; i++) h[i] += delta[i];
         }
     }
-
-    // ---------------------------------------------------------
-    // QUERIES
-    // ---------------------------------------------------------
 
     // This replaces ChunkMap::getHeight from my old project
     public float GetHeightAt(float x, float z)

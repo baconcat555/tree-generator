@@ -142,10 +142,6 @@ public partial class TreePlacer : Node3D
             SpawnTrees();
     }
 
-    // ------------------------------------------------------------------
-    // Parameter helpers for each tree
-    // ------------------------------------------------------------------
-
     // Iterations and thickness overrides (Generate only)
     private void ApplyTreeOverrides(TreeParameters p)
     {
@@ -175,9 +171,8 @@ public partial class TreePlacer : Node3D
         p.LeanStrength = Mathf.Clamp(speed * LeanPerWindSpeed, 0f, 0.5f);
     }
 
-    // ------------------------------------------------------------------
     // Evolve: pick spots, run the GA and save the parameters (no meshing)
-    // ------------------------------------------------------------------
+
 
     public void EvolveTrees()
     {
@@ -298,9 +293,9 @@ public partial class TreePlacer : Node3D
         EvolvedCollection = collection;
     }
 
-    // ------------------------------------------------------------------
+
     // Generate: build and save the meshes, then save the collection
-    // ------------------------------------------------------------------
+
 
     private bool HasEvolvedTrees()
         => UseEvolvedTrees && EvolvedCollection != null && EvolvedCollection.Trees.Count > 0;
@@ -327,7 +322,7 @@ public partial class TreePlacer : Node3D
         DirAccess.MakeDirRecursiveAbsolute(meshFolder);
         DeleteOldMeshes(meshFolder);
 
-        // ---- Phase 2 (worker threads): L-system to branches to voxel mesh data ----
+        // L-system to branches to voxel mesh data
         void Build(int i)
         {
             TreeJob job = jobs[i];
@@ -361,7 +356,7 @@ public partial class TreePlacer : Node3D
 
         long buildMs = clock.ElapsedMilliseconds;
 
-        // ---- Phase 3 (main thread): create the meshes, save them, collect them ----
+        // create the meshes, save them, collect them
         var trees = new Godot.Collections.Array<TreeInstanceData>();
 
         for (int i = 0; i < jobs.Length; i++)
@@ -498,7 +493,7 @@ public partial class TreePlacer : Node3D
         return ToParameters(specific) ?? ToParameters(Template);
     }
 
-    // Accepts a TreeParameters, or an exported TreeInstanceData (it uses its Parameters)
+    // Accepts a TreeParameters, or an exported TreeInstanceData
     private static TreeParameters ToParameters(Resource resource)
     {
         return resource switch
@@ -526,7 +521,7 @@ public partial class TreePlacer : Node3D
         if (!isNew)
             collection.EmitChanged();
 
-        // Keep the existing path if there is one (changing it in place keeps the references alive)
+        // Keep the existing path if there is one
         string savePath = string.IsNullOrEmpty(collection.ResourcePath) ? path : collection.ResourcePath;
 
         Error err = ResourceSaver.Save(collection, savePath);
@@ -556,9 +551,7 @@ public partial class TreePlacer : Node3D
         }
     }
 
-    // ------------------------------------------------------------------
     // Picking locations
-    // ------------------------------------------------------------------
 
     private bool ValidateReferences(out Image density)
     {
@@ -690,9 +683,7 @@ public partial class TreePlacer : Node3D
         return new Vector3(hl - hr, 2f * step, hd - hu).Normalized();
     }
 
-    // ------------------------------------------------------------------
     // Spawning (from the saved collection)
-    // ------------------------------------------------------------------
 
     public void SpawnTrees()
     {

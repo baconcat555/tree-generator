@@ -4,11 +4,9 @@ using System.Globalization;
 using System.Text;
 using Godot;
 
-/// <summary>
 /// Preview and export tool for one tree.
 /// I tweak Parameters, watch the preview, then press "Export Tree" to save a
 /// TreeInstanceData (.tres) that has the word, the full TreeParameters and the mesh (.res).
-/// </summary>
 [Tool]
 public partial class TreeGenerator : Node3D
 {
@@ -89,10 +87,6 @@ public partial class TreeGenerator : Node3D
         GenerateTree();
     }
 
-    // ------------------------------------------------------------------
-    // Preview
-    // ------------------------------------------------------------------
-
     public void GenerateTree()
     {
         if (Parameters == null)
@@ -105,16 +99,10 @@ public partial class TreeGenerator : Node3D
         RenderSolid(_lastBranches);
     }
 
-    // ------------------------------------------------------------------
-    // Export
-    // ------------------------------------------------------------------
-
-    /// <summary>
     /// Saves the current tree as a TreeInstanceData resource:
-    ///   &lt;ExportFolder&gt;/&lt;name&gt;.tres        word + full TreeParameters + mesh reference
-    ///   &lt;ExportFolder&gt;/&lt;name&gt;_mesh.res    the solid mesh
+    ///   <ExportFolder>/<name>.tres        word + full TreeParameters + mesh reference
+    ///   <ExportFolder>/<name>_mesh.res    the solid mesh
     /// This always builds the solid mesh no matter what the preview toggles are set to.
-    /// </summary>
     public void ExportTree()
     {
         if (Parameters == null)
@@ -202,10 +190,8 @@ public partial class TreeGenerator : Node3D
         return sb.ToString();
     }
 
-    // ------------------------------------------------------------------
     // Pipeline (shared, so TreePlacer or the genetic algorithm can use it too)
     //   parameters -> word -> branches -> mesh
-    // ------------------------------------------------------------------
 
     public static ArrayMesh BuildMesh(TreeParameters p, out string word)
     {
@@ -216,10 +202,8 @@ public partial class TreeGenerator : Node3D
     public static List<BranchSegment> BuildBranches(TreeParameters p)
         => Interpret(LSystemGenerator.Generate(p));
 
-    // ------------------------------------------------------------------
     // The whole tree lives in the string, this just reads it back.
     // Symbols: F(length)  R(angle,azimuth)  [  ]  U(amount)  T(x,y,z)  !(radius)
-    // ------------------------------------------------------------------
 
     public static List<BranchSegment> Interpret(string word)
     {
@@ -324,10 +308,6 @@ public partial class TreeGenerator : Node3D
         Quaternion swing = new(current, target.Normalized());
         return (new Basis(swing) * rotation).Orthonormalized();
     }
-
-    // ------------------------------------------------------------------
-    // Scene rendering (preview)
-    // ------------------------------------------------------------------
 
     private MeshInstance3D GetOrCreateMeshNode(ref MeshInstance3D meshNode, string nodeName)
     {

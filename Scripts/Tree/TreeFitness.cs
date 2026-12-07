@@ -8,12 +8,10 @@ public enum VolumeMode
     Wood   // adds up pi * r^2 * length (rewards thick, heavy trees)
 }
 
-/// <summary>
 /// Scores a tree from its branch segments (the wire), so no meshing is needed.
 ///   VolumeScore = cbrt(volume) / VolumeReference   (maximize)
 ///   WindScore   = 1 / (1 + overturning moment / MomentReference)   (maximize)
 /// I still measure height and it can be weighted, but its weight defaults to 0.
-/// </summary>
 public static class TreeFitness
 {
     public sealed class Settings
@@ -64,7 +62,7 @@ public static class TreeFitness
 
         Vector3 basePoint = branches[0].Start;
 
-        // ---- Wood volume, centroid height and bounding box, all in one pass ----
+        // Wood volume, centroid height and bounding box, all in one pass
         double woodVolume = 0, weightedHeight = 0;
         Vector3 lo = branches[0].Start, hi = lo;
 
@@ -89,7 +87,7 @@ public static class TreeFitness
             ? size.X * size.Y * size.Z
             : (float)woodVolume;
 
-        // ---- Wind ----
+        // Wind
         float horizontalSpeed = new Vector2(localWind.X, localWind.Z).Length();
 
         if (horizontalSpeed > 1e-3f)

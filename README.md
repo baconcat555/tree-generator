@@ -275,7 +275,7 @@ The Quick Run above is the shortest path. This is the same pipeline with the set
 
 ## AI Usage Statement
 
-I used Anthropic's Claude for bug fixing, for cleaning up and reorganizing the project files, and for creating this README from my PowerPoint presentation.
+I used Anthropic's Claude for bug fixing, for cleaning up and reorganizing the project files, for refactoring the code to speed it up in several places, and for creating this README from my PowerPoint presentation. I have personally inspected all project code.
 
 ## References
 

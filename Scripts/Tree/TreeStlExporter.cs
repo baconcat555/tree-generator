@@ -4,14 +4,14 @@ using System.IO;
 using System.Text;
 using Godot;
 
-/// <summary>
+
 /// Exports a tree resource (TreeInstanceData) as a binary STL, set up for 3D printing.
 /// I use the node's "Export STL" button in the editor, or call
 /// TreeStlExporter.Export(tree, path, options) from code.
 ///
 /// The STL is in the tree's own space, trunk at the origin and upright, with no
 /// scene position or RotationAngle applied. The lowest point ends up at Z=0 (or Y=0).
-/// </summary>
+
 [Tool]
 public partial class TreeStlExporter : Node
 {
@@ -103,9 +103,6 @@ public partial class TreeStlExporter : Node
             GD.PushError($"STL export failed: {err}");
     }
 
-    // ------------------------------------------------------------------
-    // Static API
-    // ------------------------------------------------------------------
 
     public static Error Export(TreeInstanceData tree, string path, StlOptions options = null)
     {
@@ -144,10 +141,6 @@ public partial class TreeStlExporter : Node
         return Error.Ok;
     }
 
-    // ------------------------------------------------------------------
-    // Mesh resolution
-    // ------------------------------------------------------------------
-
     // Use the saved mesh if there is one, otherwise rebuild it from the word (or the parameters)
     private static Mesh ResolveMesh(TreeInstanceData tree)
     {
@@ -165,10 +158,6 @@ public partial class TreeStlExporter : Node
 
         return TreeGenerator.BuildMesh(tree.Parameters, out _);
     }
-
-    // ------------------------------------------------------------------
-    // Print mesh pipeline
-    // ------------------------------------------------------------------
 
 private static bool BuildPrintMesh(Mesh mesh, StlOptions o, out List<Vector3> verts, out List<int> idx)
 {
@@ -442,10 +431,6 @@ private static bool BuildPrintMeshCore(Mesh mesh, StlOptions o, List<Vector3> ve
             idx.Add(b0); idx.Add(t1); idx.Add(t0);
         }
     }
-
-    // ------------------------------------------------------------------
-    // Binary STL
-    // ------------------------------------------------------------------
 
     private static byte[] BuildBinaryStl(List<Vector3> verts, List<int> idx, bool flipWinding, out int count)
     {

@@ -95,10 +95,6 @@ public partial class WindFieldSolver : Node3D
 
     private bool generated;
 
-    // ---------------------------------------------------------
-    // GENERATION
-    // ---------------------------------------------------------
-
     public void GenerateAndSave()
     {
         GenerateWind();
@@ -210,10 +206,6 @@ public partial class WindFieldSolver : Node3D
         return true;
     }
 
-    // ---------------------------------------------------------
-    // NOISE INITIALIZATION
-    // ---------------------------------------------------------
-
     private void InitializeNoise()
     {
         largeNoise = new FastNoiseLite
@@ -273,10 +265,6 @@ public partial class WindFieldSolver : Node3D
         GD.Print($"Initialized noise generators with seed {RandomSeed}.");
     }
 
-    // ---------------------------------------------------------
-    // TERRAIN SAMPLING
-    // ---------------------------------------------------------
-
     private void SampleTerrain()
     {
         heightGrid = new float[Resolution, Resolution];
@@ -321,10 +309,6 @@ public partial class WindFieldSolver : Node3D
             }
         }
     }
-
-    // ---------------------------------------------------------
-    // WIND RESOURCE
-    // ---------------------------------------------------------
 
     private WindFieldData CreateWindResource()
     {
@@ -371,10 +355,6 @@ public partial class WindFieldSolver : Node3D
             Heights = heights
         };
     }
-
-    // ---------------------------------------------------------
-    // COASTAL INFLOW
-    // ---------------------------------------------------------
 
     private Vector2 CalculateCoastalInflow(
         float worldX,
@@ -423,10 +403,6 @@ public partial class WindFieldSolver : Node3D
     {
         return value * value * (3.0f - 2.0f * value);
     }
-
-    // ---------------------------------------------------------
-    // WIND CALCULATION
-    // ---------------------------------------------------------
 
     private Vector3 CalculateWindAt(
         int x,
@@ -674,10 +650,6 @@ public partial class WindFieldSolver : Node3D
         );
     }
 
-    // ---------------------------------------------------------
-    // WIND SHADOWS
-    // ---------------------------------------------------------
-
     private float CalculateWindShadow(
         float worldX,
         float worldZ,
@@ -735,9 +707,6 @@ public partial class WindFieldSolver : Node3D
 
         return Smooth01(t);
     }
-    // ---------------------------------------------------------
-    // TERRAIN LOOKUP
-    // ---------------------------------------------------------
 
     private bool IsInsideMap(float worldX, float worldZ)
     {

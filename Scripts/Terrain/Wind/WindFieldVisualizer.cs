@@ -52,10 +52,6 @@ public partial class WindFieldVisualizer : Node3D
     private StandardMaterial3D heatmapMaterial;
     private StandardMaterial3D arrowMaterial;
 
-    // ---------------------------------------------------------
-    // INITIALIZATION
-    // ---------------------------------------------------------
-
     public override void _Ready()
     {
         CreateMeshes();
@@ -120,10 +116,6 @@ public partial class WindFieldVisualizer : Node3D
         }
     }
 
-    // ---------------------------------------------------------
-    // VALIDATION
-    // ---------------------------------------------------------
-
     private bool ValidateWindData()
     {
         if (WindData == null)
@@ -185,10 +177,6 @@ public partial class WindFieldVisualizer : Node3D
         return true;
     }
 
-    // ---------------------------------------------------------
-    // GENERATION
-    // ---------------------------------------------------------
-
     public void GenerateVisualization()
     {
         if (!ValidateWindData())
@@ -229,10 +217,6 @@ public partial class WindFieldVisualizer : Node3D
         if (IsInstanceValid(arrowMesh))
             arrowMesh.ClearSurfaces();
     }
-
-    // ---------------------------------------------------------
-    // HEATMAP
-    // ---------------------------------------------------------
 
     private void GenerateHeatmap()
     {
@@ -314,10 +298,6 @@ public partial class WindFieldVisualizer : Node3D
         return color == ZeroWindColor;
     }
 
-    // ---------------------------------------------------------
-    // COLOR MAPPING
-    // ---------------------------------------------------------
-
     private Color GetWindColor(float x, float z)
     {
         Vector3 wind = WindData.SampleWind(
@@ -372,10 +352,6 @@ public partial class WindFieldVisualizer : Node3D
     {
         return new Vector2(wind.X, wind.Z).Length();
     }
-
-    // ---------------------------------------------------------
-    // ARROWS
-    // ---------------------------------------------------------
 
     private void GenerateArrows()
     {
@@ -474,10 +450,6 @@ public partial class WindFieldVisualizer : Node3D
         arrowMesh.SurfaceSetColor(color);
         arrowMesh.SurfaceAddVertex(ToLocal(end));
     }
-
-    // ---------------------------------------------------------
-    // TERRAIN POSITION
-    // ---------------------------------------------------------
 
     private Vector3 GetSurfacePosition(float x, float z)
     {
