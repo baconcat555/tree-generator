@@ -18,7 +18,7 @@ public static class TreeEvolver
 
         // LeanStrength = wind speed * this, clamped to the gene's range (0..0.5). This one doesn't evolve.
         public float LeanPerWindSpeed = 0.05f;
-    
+
         public int Seed = 1;
         public float HeightScale = 1f;          // the same multiplier the placer puts on TrunkLength later
 
@@ -50,6 +50,21 @@ public static class TreeEvolver
         return Mathf.PosMod(yaw, 360f);
     }
 
+    /// Turns the tree so the wind blows along its +X and leans it downwind (LeanStrength = wind speed * leanPerWindSpeed).
+    /// Returns false and changes nothing if there isn't any real horizontal wind.
+    public static bool ApplyWindAlignment(TreeParameters p, Vector3 wind, float leanPerWindSpeed)
+    {
+        if (WindAlignedYaw(wind) is not float yaw)
+            return false;
+
+        p.RotationAngle = yaw;
+        p.LeanAzimuth = 0f; // downwind in the aligned frame
+
+        float speed = new Vector2(wind.X, wind.Z).Length();
+        p.LeanStrength = Mathf.Clamp(speed * leanPerWindSpeed, 0f, 0.5f);
+        return true;
+    }
+
     /// The genetic algorithm entry point. It points the tree into the wind, then evolves the shape
     /// genes for this spot and writes the best ones back into 'template'
     /// (a copy for each tree, so it's safe to change).
@@ -64,21 +79,13 @@ public static class TreeEvolver
 
         // I set the orientation once here, before making any scratch copies.
         // RotationAngle isn't a gene so nothing below changes it.
-// I set the orientation once here, before making any scratch copies.
-// RotationAngle isn't a gene so nothing below changes it.
-if (o.AlignToWind && WindAlignedYaw(wind) is float yaw)
-{
-    template.RotationAngle = yaw;
-    template.LeanAzimuth = 0f; // downwind in the aligned frame
-
-    // The lean comes from the wind, not the GA
-    float speed = new Vector2(wind.X, wind.Z).Length();
-    template.LeanStrength = Mathf.Clamp(speed * o.LeanPerWindSpeed, 0f, 0.5f);
-
-    o.FrozenGenes ??= new HashSet<string>();
-    o.FrozenGenes.Add("LeanAzimuth");
-    o.FrozenGenes.Add("LeanStrength");
-}
+        if (o.AlignToWind && ApplyWindAlignment(template, wind, o.LeanPerWindSpeed))
+        {
+            // The lean comes from the wind, not the GA
+            o.FrozenGenes ??= new HashSet<string>();
+            o.FrozenGenes.Add("LeanAzimuth");
+            o.FrozenGenes.Add("LeanStrength");
+        }
 
         GeneDefinition[] defs = TreeParameters.GeneDefinitions;
         int geneCount = defs.Length;
@@ -239,7 +246,7 @@ if (o.AlignToWind && WindAlignedYaw(wind) is float yaw)
             if (frozen[g] || rng.NextDouble() >= rate)
                 continue;
 
-            float t = defs[g].Normalize(genes[g]) + Gaussian(rng) * strength;
+            float t = defs[g].Normalize(genes[g]) + LSystemGenerator.Gaussian(rng) * strength;
 
             if (circular[g])
                 t -= MathF.Floor(t); // wrap into 0..1 instead of clamping
@@ -252,12 +259,5 @@ if (o.AlignToWind && WindAlignedYaw(wind) is float yaw)
     {
         value = Math.Clamp(value, def.Min, def.Max);
         return def.IsInteger ? MathF.Round(value) : value;
-    }
-
-    private static float Gaussian(Random rng)
-    {
-        double u1 = 1.0 - rng.NextDouble();
-        double u2 = rng.NextDouble();
-        return (float)(Math.Sqrt(-2.0 * Math.Log(u1)) * Math.Cos(2.0 * Math.PI * u2));
     }
 }

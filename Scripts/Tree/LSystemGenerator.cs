@@ -9,27 +9,24 @@ public static class LSystemGenerator
     // Word format: !(radius)  F(length)  R(angle,azimuth)  T(x,y,z)  [  ]
     // These are the same symbols TreeGenerator reads back in.
 
-    // Gives me gaussian random numbers (Box-Muller) so the jitter is centered around zero.
-    private sealed class Jitter(Random rng)
+    // Gaussian random number (Box-Muller), centered around zero. TreeEvolver uses it too.
+    public static float Gaussian(Random rng)
     {
-        public float Next()
-        {
-            double u1 = 1.0 - rng.NextDouble();
-            double u2 = rng.NextDouble();
-            return (float)(Math.Sqrt(-2.0 * Math.Log(u1)) * Math.Cos(2.0 * Math.PI * u2));
-        }
+        double u1 = 1.0 - rng.NextDouble();
+        double u2 = rng.NextDouble();
+        return (float)(Math.Sqrt(-2.0 * Math.Log(u1)) * Math.Cos(2.0 * Math.PI * u2));
     }
 
     public static string Generate(TreeParameters p)
     {
-        Jitter j = new(new Random(p.RandomSeed));
+        Random rng = new(p.RandomSeed);
         StringBuilder sb = new();
-        Grow(sb, p, j, 0, p.TrunkLength, p.TrunkRadius);
+        Grow(sb, p, rng, 0, p.TrunkLength, p.TrunkRadius);
         return sb.ToString();
     }
 
     // Grows one branch as a run of segments. After every segment except the first I roll a bit and sprout a child branch.
-    private static void Grow(StringBuilder sb, TreeParameters p, Jitter j, int depth, float length, float radius)
+    private static void Grow(StringBuilder sb, TreeParameters p, Random rng, int depth, float length, float radius)
     {
         int n = Math.Max(p.Segments, 1);
         float segLength = length / n;
@@ -39,9 +36,9 @@ public static class LSystemGenerator
 
         for (int i = 0; i < n; i++)
         {
-            float gLength = j.Next();
-            float gAngle = j.Next();
-            float gAzimuth = j.Next();
+            float gLength = Gaussian(rng);
+            float gAngle = Gaussian(rng);
+            float gAzimuth = Gaussian(rng);
 
             // Taper makes the radius shrink from the base value down to base * Taper at the tip.
             float r = Radius(p, radius, (float)i / n);
@@ -58,7 +55,7 @@ public static class LSystemGenerator
 
             sb.Append("R(0,").Append(Num(roll)).Append(')');
             sb.Append("[R(").Append(Num(angle)).Append(",0)");
-            Grow(sb, p, j, depth + 1, length * p.LengthRatio, childRadius);
+            Grow(sb, p, rng, depth + 1, length * p.LengthRatio, childRadius);
             sb.Append(']');
         }
     }

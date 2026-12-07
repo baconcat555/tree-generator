@@ -45,11 +45,6 @@ public partial class TreeGenerator : Node3D
     [ExportToolButton("Randomize Seed")]
     public Callable RandomizeSeedButton => Callable.From(RandomizeSeed);
 
-    public IReadOnlyList<BranchSegment> LastBranches => _lastBranches;
-    public string LastWord => _lastWord;
-
-    private List<BranchSegment> _lastBranches = new();
-    private string _lastWord = "";
     private MeshInstance3D _solidMesh;
     private MeshInstance3D _wireMesh;
     private StandardMaterial3D _wireMaterial;
@@ -92,11 +87,10 @@ public partial class TreeGenerator : Node3D
         if (Parameters == null)
             return;
 
-        _lastWord = LSystemGenerator.Generate(Parameters);
-        _lastBranches = Interpret(_lastWord);
+        List<BranchSegment> branches = BuildBranches(Parameters);
 
-        RenderWireframe(_lastBranches);
-        RenderSolid(_lastBranches);
+        RenderWireframe(branches);
+        RenderSolid(branches);
     }
 
     /// Saves the current tree as a TreeInstanceData resource:
@@ -263,7 +257,7 @@ public partial class TreeGenerator : Node3D
                     break;
 
                 case 'U':
-                    t.Rotation = TurnToward(t.Rotation, Vector3.Up, args[0]);
+                    t.Rotation = Bend(t.Rotation, Vector3.Up * args[0]);
                     break;
 
                 case 'T':
@@ -286,23 +280,13 @@ public partial class TreeGenerator : Node3D
         return rotation.Orthonormalized();
     }
 
-    private static Basis TurnToward(Basis rotation, Vector3 target, float amount)
-    {
-        Vector3 heading = (rotation * Vector3.Up).Normalized();
-        Vector3 goal = heading + target * amount;
-        if (goal.LengthSquared() < 1e-6f)
-            return rotation;
-
-        Quaternion swing = new(heading, goal.Normalized());
-        return (new Basis(swing) * rotation).Orthonormalized();
-    }
-
+    // Swings the heading a bit toward 'bias' (used by U and T)
     private static Basis Bend(Basis rotation, Vector3 bias)
     {
         Vector3 current = (rotation * Vector3.Up).Normalized();
         Vector3 target = current + bias;
 
-        if (target.LengthSquared() < 0.000001f)
+        if (target.LengthSquared() < 1e-6f)
             return rotation;
 
         Quaternion swing = new(current, target.Normalized());

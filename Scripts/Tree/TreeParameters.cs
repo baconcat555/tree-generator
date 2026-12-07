@@ -7,8 +7,6 @@ using Godot;
 public sealed class GeneDefinition
 {
     public string Name { get; }
-    // Matches the inspector categories (General, Shape, Bending, Orientation, Jitter, Thickness)
-    public string Group { get; }
     public float Min { get; }
     public float Max { get; }
     public bool IsInteger { get; }
@@ -17,12 +15,11 @@ public sealed class GeneDefinition
     private readonly Action<TreeParameters, float> _set;
 
     public GeneDefinition(
-        string name, string group, float min, float max, bool isInteger,
+        string name, float min, float max, bool isInteger,
         Func<TreeParameters, float> get,
         Action<TreeParameters, float> set)
     {
         Name = name;
-        Group = group;
         Min = min;
         Max = max;
         IsInteger = isInteger;
@@ -150,41 +147,38 @@ public partial class TreeParameters : Resource
     //
     // Min and Max follow the inspector ranges. TrunkLength, TrunkRadius and
     // MinimumBranchRadius don't have a range hint, so I picked their bounds here.
-    // Group lets me choose which genes a given algorithm varies.
 
     public static readonly GeneDefinition[] GeneDefinitions =
     {
         // Shape
-        new("TrunkLength",  "Shape",       1f,    12f,    false, p => p.TrunkLength,  (p, v) => p.TrunkLength = v),
-        new("Segments",     "Shape",       2f,    8f,     true,  p => p.Segments,     (p, v) => p.Segments = (int)v),
-        new("LengthRatio",  "Shape",       0.3f,  0.9f,   false, p => p.LengthRatio,  (p, v) => p.LengthRatio = v),
-        new("BranchAngle",  "Shape",       10f,   90f,    false, p => p.BranchAngle,  (p, v) => p.BranchAngle = v),
-        new("Divergence",   "Shape",       0f,    360f,   false, p => p.Divergence,   (p, v) => p.Divergence = v),
+        new("TrunkLength",  1f,    12f,    false, p => p.TrunkLength,  (p, v) => p.TrunkLength = v),
+        new("Segments",     2f,    8f,     true,  p => p.Segments,     (p, v) => p.Segments = (int)v),
+        new("LengthRatio",  0.3f,  0.9f,   false, p => p.LengthRatio,  (p, v) => p.LengthRatio = v),
+        new("BranchAngle",  10f,   90f,    false, p => p.BranchAngle,  (p, v) => p.BranchAngle = v),
+        new("Divergence",   0f,    360f,   false, p => p.Divergence,   (p, v) => p.Divergence = v),
 
         // Bending
-        new("Tropism",      "Bending",     -0.5f, 0.5f,   false, p => p.Tropism,      (p, v) => p.Tropism = v),
-        new("LeanStrength", "Bending",     0f,    0.5f,   false, p => p.LeanStrength, (p, v) => p.LeanStrength = v),
-        new("LeanAzimuth",  "Bending",     0f,    360f,   false, p => p.LeanAzimuth,  (p, v) => p.LeanAzimuth = v),
+        new("Tropism",      -0.5f, 0.5f,   false, p => p.Tropism,      (p, v) => p.Tropism = v),
+        new("LeanStrength", 0f,    0.5f,   false, p => p.LeanStrength, (p, v) => p.LeanStrength = v),
+        new("LeanAzimuth",  0f,    360f,   false, p => p.LeanAzimuth,  (p, v) => p.LeanAzimuth = v),
 
         // General
-        new("Iterations",   "General",     1f,    6f,     true,  p => p.Iterations,   (p, v) => p.Iterations = (int)v),
-        new("RandomSeed",   "General",     0f,    99999f, true,  p => p.RandomSeed,   (p, v) => p.RandomSeed = (int)v),
+        new("Iterations",   1f,    6f,     true,  p => p.Iterations,   (p, v) => p.Iterations = (int)v),
+        new("RandomSeed",   0f,    99999f, true,  p => p.RandomSeed,   (p, v) => p.RandomSeed = (int)v),
 
         // Jitter
-        new("LengthJitter",  "Jitter",     0f,    1f,     false, p => p.LengthJitter,  (p, v) => p.LengthJitter = v),
-        new("AngleJitter",   "Jitter",     0f,    45f,    false, p => p.AngleJitter,   (p, v) => p.AngleJitter = v),
-        new("AzimuthJitter", "Jitter",     0f,    90f,    false, p => p.AzimuthJitter, (p, v) => p.AzimuthJitter = v),
+        new("LengthJitter",  0f,    1f,     false, p => p.LengthJitter,  (p, v) => p.LengthJitter = v),
+        new("AngleJitter",   0f,    45f,    false, p => p.AngleJitter,   (p, v) => p.AngleJitter = v),
+        new("AzimuthJitter", 0f,    90f,    false, p => p.AzimuthJitter, (p, v) => p.AzimuthJitter = v),
 
         // Thickness
-        new("TrunkRadius",   "Thickness",  0.02f, 0.6f,   false, p => p.TrunkRadius,   (p, v) => p.TrunkRadius = v),
-        new("BranchRadiusTighteningFactor", "Thickness", 0.1f, 1f, false,
+        new("TrunkRadius",   0.02f, 0.6f,   false, p => p.TrunkRadius,   (p, v) => p.TrunkRadius = v),
+        new("BranchRadiusTighteningFactor", 0.1f, 1f, false,
             p => p.BranchRadiusTighteningFactor, (p, v) => p.BranchRadiusTighteningFactor = v),
-        new("Taper",         "Thickness",  0.1f,  1f,     false, p => p.Taper,         (p, v) => p.Taper = v),
-        new("MinimumBranchRadius", "Thickness", 0.005f, 0.1f, false,
+        new("Taper",         0.1f,  1f,     false, p => p.Taper,         (p, v) => p.Taper = v),
+        new("MinimumBranchRadius", 0.005f, 0.1f, false,
             p => p.MinimumBranchRadius, (p, v) => p.MinimumBranchRadius = v),
     };
-
-    public static int GeneCount => GeneDefinitions.Length;
 
     /// The current gene values, in GeneDefinitions order.
     public float[] GetGenes()
@@ -210,15 +204,6 @@ public partial class TreeParameters : Resource
 
         NotifyPropertyListChanged();
         EmitChanged();
-    }
-
-    /// A copy of this resource with the genes applied. Anything that isn't a gene
-    /// (the Mesh Generation settings) just carries over as is.
-    public TreeParameters WithGenes(float[] genes)
-    {
-        var copy = (TreeParameters)Duplicate();
-        copy.SetGenes(genes);
-        return copy;
     }
 
     // Shuffle

@@ -158,21 +158,42 @@ public partial class TreePlacer : Node3D
     }
 
     // Yaw, lean direction and lean strength all come from the wind at the tree.
-    // In the aligned frame +X is downwind so a LeanAzimuth of 0 leans downwind.
     private void AlignTreeToWind(TreeParameters p, Vector3 wind)
     {
-        if (!AlignToWind || TreeEvolver.WindAlignedYaw(wind) is not float yaw)
-            return;
-
-        p.RotationAngle = yaw;
-        p.LeanAzimuth = 0f;
-
-        float speed = new Vector2(wind.X, wind.Z).Length();
-        p.LeanStrength = Mathf.Clamp(speed * LeanPerWindSpeed, 0f, 0.5f);
+        if (AlignToWind)
+            TreeEvolver.ApplyWindAlignment(p, wind, LeanPerWindSpeed);
     }
 
-    // Evolve: pick spots, run the GA and save the parameters (no meshing)
+    // Overrides, wind alignment, mesh resolution and height scale, in that order (Generate only)
+    private TreeParameters PrepareForBuild(TreeParameters p, Vector3 wind)
+    {
+        ApplyTreeOverrides(p);
+        AlignTreeToWind(p, wind);
 
+        if (OverrideResolution)
+        {
+            p.VoxelSize = VoxelSize;
+            p.BlendRadius = BlendRadius;
+        }
+
+        // Applied last so it's always the final size multiplier
+        p.TrunkLength *= HeightScale;
+        return p;
+    }
+
+    private static TreeInstanceData MakeTreeData(Placement pl, TreeParameters p, string word = "", Mesh mesh = null) => new()
+    {
+        Position = pl.Position,
+        Normal = pl.Normal,
+        Wind = pl.Wind,
+        Biome = pl.Biome,
+        Word = word,
+        Parameters = p,
+        Genes = p.GetGenes(),
+        TreeMesh = mesh
+    };
+
+    // Evolve: pick spots, run the GA and save the parameters (no meshing)
 
     public void EvolveTrees()
     {
@@ -213,15 +234,7 @@ public partial class TreePlacer : Node3D
                 p = TreeEvolver.Evolve(pl.Wind, pl.Normal, p, MakeEvolveOptions(i, gaLog)) ?? p;
 
                 // Stored unscaled, HeightScale gets applied when the meshes are generated
-                trees.Add(new TreeInstanceData
-                {
-                    Position = pl.Position,
-                    Normal = pl.Normal,
-                    Wind = pl.Wind,
-                    Biome = pl.Biome,
-                    Parameters = p,
-                    Genes = p.GetGenes()
-                });
+                trees.Add(MakeTreeData(pl, p));
             }
         }
         finally
@@ -229,7 +242,7 @@ public partial class TreePlacer : Node3D
             gaLog?.Dispose();
         }
 
-        SaveEvolved(folder + "/EvolvedTrees.tres", trees);
+        EvolvedCollection = SaveTrees(EvolvedCollection, folder + "/EvolvedTrees.tres", trees, "evolved trees") ?? EvolvedCollection;
 
         GD.Print($"Evolved {trees.Count} trees in {clock.ElapsedMilliseconds} ms. Press Generate Trees to build meshes.");
     }
@@ -260,16 +273,17 @@ public partial class TreePlacer : Node3D
         TreeId = treeId
     };
 
-    private void SaveEvolved(string path, Godot.Collections.Array<TreeInstanceData> trees)
+    // Saves the trees into a TreeCollection and gives it back (null if saving failed).
+    // It reuses 'current' if there is one, then a file already at 'path', otherwise makes a new one.
+    private TreeCollection SaveTrees(TreeCollection current, string path, Godot.Collections.Array<TreeInstanceData> trees, string what)
     {
-        TreeCollection collection = EvolvedCollection;
+        TreeCollection collection = current;
 
         if (collection == null && ResourceLoader.Exists(path))
             collection = ResourceLoader.Load<TreeCollection>(path);
 
         bool isNew = collection == null;
-        if (isNew)
-            collection = new TreeCollection();
+        collection ??= new TreeCollection();
 
         collection.PlacementSeed = PlacementSeed;
         collection.Trees = trees;
@@ -283,19 +297,17 @@ public partial class TreePlacer : Node3D
         Error err = ResourceSaver.Save(collection, savePath);
         if (err != Error.Ok)
         {
-            GD.PushError($"Failed to save evolved trees to {savePath}: {err}");
-            return;
+            GD.PushError($"Failed to save {what} to {savePath}: {err}");
+            return null;
         }
 
         if (collection.ResourcePath != savePath)
             collection.TakeOverPath(savePath);
 
-        EvolvedCollection = collection;
+        return collection;
     }
 
-
     // Generate: build and save the meshes, then save the collection
-
 
     private bool HasEvolvedTrees()
         => UseEvolvedTrees && EvolvedCollection != null && EvolvedCollection.Trees.Count > 0;
@@ -383,20 +395,16 @@ public partial class TreePlacer : Node3D
             // reference to the .res instead of embedding the mesh.
             mesh.TakeOverPath(meshPath);
 
-            trees.Add(new TreeInstanceData
-            {
-                Position = job.Placement.Position,
-                Normal = job.Placement.Normal,
-                Wind = job.Placement.Wind,
-                Biome = job.Placement.Biome,
-                Word = job.Word,
-                Parameters = job.Parameters,
-                Genes = job.Parameters.GetGenes(),
-                TreeMesh = mesh
-            });
+            trees.Add(MakeTreeData(job.Placement, job.Parameters, job.Word, mesh));
         }
 
-        SaveCollection(folder + "/TreeCollection.tres", trees);
+        TreeCollection saved = SaveTrees(Collection, folder + "/TreeCollection.tres", trees, "tree collection");
+        if (saved != null)
+        {
+            Collection = saved;
+            GD.Print($"Saved {trees.Count} trees to {saved.ResourcePath}");
+        }
+
         SpawnTrees();
 
         GD.Print($"Generated {trees.Count} trees: meshing {buildMs} ms, total {clock.ElapsedMilliseconds} ms.");
@@ -414,34 +422,13 @@ public partial class TreePlacer : Node3D
                 if (d?.Parameters == null)
                     continue;
 
-                // Duplicate it, the changes below can't touch the evolved file
-                TreeParameters p = d.Parameters.Duplicate() as TreeParameters;
-
-                ApplyTreeOverrides(p);
-
-                // Re-align from the stored wind so an old evolved file can't leave
-                // a tree with the wrong yaw or lean
-                AlignTreeToWind(p, d.Wind);
-
-                if (OverrideResolution)
-                {
-                    p.VoxelSize = VoxelSize;
-                    p.BlendRadius = BlendRadius;
-                }
-
-                // Applied last so it's always the final size multiplier
-                p.TrunkLength *= HeightScale;
-
+                // Duplicate it, the changes can't touch the evolved file.
+                // Aligning again from the stored wind means an old evolved file can't leave
+                // a tree with the wrong yaw or lean.
                 jobs.Add(new TreeJob
                 {
-                    Placement = new Placement
-                    {
-                        Position = d.Position,
-                        Normal = d.Normal,
-                        Wind = d.Wind,
-                        Biome = d.Biome
-                    },
-                    Parameters = p
+                    Placement = new Placement { Position = d.Position, Normal = d.Normal, Wind = d.Wind, Biome = d.Biome },
+                    Parameters = PrepareForBuild(d.Parameters.Duplicate() as TreeParameters, d.Wind)
                 });
             }
 
@@ -454,26 +441,14 @@ public partial class TreePlacer : Node3D
 
         // New placement straight from the templates
         var rng = new Random(PlacementSeed);
-        List<Placement> placements = PickPlacements(rng, density);
 
-        foreach (Placement pl in placements)
+        foreach (Placement pl in PickPlacements(rng, density))
         {
             TreeParameters p = GetTemplate(pl.Biome).Duplicate() as TreeParameters;
             if (RandomizeTreeSeeds)
                 p.RandomSeed = rng.Next();
 
-            ApplyTreeOverrides(p);
-            AlignTreeToWind(p, pl.Wind);
-
-            if (OverrideResolution)
-            {
-                p.VoxelSize = VoxelSize;
-                p.BlendRadius = BlendRadius;
-            }
-
-            p.TrunkLength *= HeightScale;
-
-            jobs.Add(new TreeJob { Placement = pl, Parameters = p });
+            jobs.Add(new TreeJob { Placement = pl, Parameters = PrepareForBuild(p, pl.Wind) });
         }
 
         return jobs.ToArray();
@@ -502,40 +477,6 @@ public partial class TreePlacer : Node3D
             TreeInstanceData d => d.Parameters,
             _ => null
         };
-    }
-
-    private void SaveCollection(string path, Godot.Collections.Array<TreeInstanceData> trees)
-    {
-        TreeCollection collection = Collection;
-
-        if (collection == null && ResourceLoader.Exists(path))
-            collection = ResourceLoader.Load<TreeCollection>(path);
-
-        bool isNew = collection == null;
-        if (isNew)
-            collection = new TreeCollection();
-
-        collection.PlacementSeed = PlacementSeed;
-        collection.Trees = trees;
-
-        if (!isNew)
-            collection.EmitChanged();
-
-        // Keep the existing path if there is one
-        string savePath = string.IsNullOrEmpty(collection.ResourcePath) ? path : collection.ResourcePath;
-
-        Error err = ResourceSaver.Save(collection, savePath);
-        if (err != Error.Ok)
-        {
-            GD.PushError($"Failed to save tree collection to {savePath}: {err}");
-            return;
-        }
-
-        if (collection.ResourcePath != savePath)
-            collection.TakeOverPath(savePath);
-
-        Collection = collection;
-        GD.Print($"Saved {trees.Count} trees to {savePath}");
     }
 
     private static void DeleteOldMeshes(string meshFolder)
@@ -629,16 +570,7 @@ public partial class TreePlacer : Node3D
 
             // 4. Spacing
             Vector3 position = new Vector3(x, height, z);
-            bool tooClose = false;
-            foreach (Placement other in result)
-            {
-                if (position.DistanceSquaredTo(other.Position) < minSpacingSq)
-                {
-                    tooClose = true;
-                    break;
-                }
-            }
-            if (tooClose)
+            if (result.Exists(other => position.DistanceSquaredTo(other.Position) < minSpacingSq))
                 continue;
 
             Vector3 normal = GetNormal(terrainData, x, z, height);
@@ -670,15 +602,17 @@ public partial class TreePlacer : Node3D
     {
         const float step = 1f;
 
-        float hl = GetHeight(data, x - step, z);
-        float hr = GetHeight(data, x + step, z);
-        float hd = GetHeight(data, x, z - step);
-        float hu = GetHeight(data, x, z + step);
+        // Neighbours with no terrain (NaN) just use the center height
+        float Neighbour(float nx, float nz)
+        {
+            float h = GetHeight(data, nx, nz);
+            return float.IsNaN(h) ? centerHeight : h;
+        }
 
-        if (float.IsNaN(hl)) hl = centerHeight;
-        if (float.IsNaN(hr)) hr = centerHeight;
-        if (float.IsNaN(hd)) hd = centerHeight;
-        if (float.IsNaN(hu)) hu = centerHeight;
+        float hl = Neighbour(x - step, z);
+        float hr = Neighbour(x + step, z);
+        float hd = Neighbour(x, z - step);
+        float hu = Neighbour(x, z + step);
 
         return new Vector3(hl - hr, 2f * step, hd - hu).Normalized();
     }

@@ -91,22 +91,6 @@ public partial class BiomeMapData : Resource
         return new Vector4(desert, plains, mountain, swamp);
     }
 
-    /// How much of one biome is at a world position (0..1). Ocean is just 1 or 0.
-    public float SampleBiomeWeight(Vector3 worldPosition, BiomeType biome)
-    {
-        if (biome == BiomeType.Ocean)
-            return SampleBiome(worldPosition) == BiomeType.Ocean ? 1.0f : 0.0f;
-
-        Vector4 w = SampleWeights(worldPosition);
-        switch (biome)
-        {
-            case BiomeType.Desert:   return w.X;
-            case BiomeType.Plains:   return w.Y;
-            case BiomeType.Mountain: return w.Z;
-            default:                 return w.W;
-        }
-    }
-
     private float InterpolateWeight(int channel, int x0, int z0, int x1, int z1, float tx, float tz)
     {
         float a = Mathf.Lerp(Weight(x0, z0, channel), Weight(x1, z0, channel), tx);
