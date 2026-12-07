@@ -89,6 +89,20 @@ vertex_color_use_as_albedo = true
 
 [sub_resource type="ImmediateMesh" id="ImmediateMesh_0sclb"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2w5on"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_346fj"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0sclb"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ImmediateMesh" id="ImmediateMesh_sxkr1"]
+
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_sxkr1"]
 load_path = "res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex"
 
@@ -99,7 +113,7 @@ script = ExtResource("11_j4qnp")
 albedo_color = Color(0.3529412, 0.2509804, 0.1882353, 1)
 roughness = 0.95
 
-[node name="Node3D" type="Node3D" unique_id=1316145129]
+[node name="Main" type="Node3D" unique_id=1316145129]
 script = ExtResource("1_lgr22")
 Width = 20
 Seed = 261428274
@@ -186,6 +200,14 @@ mesh = SubResource("ImmediateMesh_2w5on")
 [node name="@MeshInstance3D@19918" type="MeshInstance3D" parent="VisualizeWind" unique_id=509272135]
 material_override = SubResource("StandardMaterial3D_346fj")
 mesh = SubResource("ImmediateMesh_0sclb")
+
+[node name="@MeshInstance3D@19927" type="MeshInstance3D" parent="VisualizeWind" unique_id=436949645]
+material_override = SubResource("StandardMaterial3D_2w5on")
+mesh = SubResource("ImmediateMesh_346fj")
+
+[node name="@MeshInstance3D@19928" type="MeshInstance3D" parent="VisualizeWind" unique_id=1333111635]
+material_override = SubResource("StandardMaterial3D_0sclb")
+mesh = SubResource("ImmediateMesh_sxkr1")
 
 [node name="TreePlacer" type="Node3D" parent="." unique_id=491005237 node_paths=PackedStringArray("TerrainNode", "TerrainSettings")]
 script = ExtResource("9_20pc6")

@@ -12,8 +12,10 @@ Nathaniel Wheaton
 - [Wind map](#wind-map)
 - [Bulk tree generation](#bulk-tree-generation)
 - [Printing](#printing)
+- [Quick Run](#quick-run)
 - [Work flow](#work-flow)
 - [Project layout](#project-layout)
+- [AI Usage Statement](#ai-usage-statement)
 - [References](#references)
 
 ## Overview
@@ -29,10 +31,6 @@ This project generates a landscape of trees that are each biased toward the envi
 It supports both Microsoft's C# and its own scripting language, GDScript. **This project uses C#.**
 
 Terrain rendering uses features from Terrain3D [2].
-
-### Getting started
-
-Open the project in the .NET (C#) build of Godot 4.7 (the project targets .NET 8). The main scene is `Scenes/Main.tscn`. The terrain, wind and tree generation steps are run from that scene, in the order shown under [Work flow](#work-flow).
 
 ## Creating one tree
 
@@ -212,13 +210,54 @@ Trees can be exported as STL files and 3D printed. I used a Prusa MINI+.
 
 <table><tr><td valign="top"><img src="docs/images/print-slicer.jpg" alt="The tree sliced with support material" width="320"><br><sub>The tree in the slicer, with support material.</sub></td><td valign="top"><img src="docs/images/print-closeup.jpg" alt="Close up of the mesh surface" width="320"><br><sub>Close up of the surface of the mesh.</sub></td></tr></table>
 
+## Quick Run
+
+1. **Download Godot with C#.** This is the .NET build of Godot 4.7 (the project targets .NET 8).
+2. **Import the project into Godot.** The main scene is `Scenes/Main.tscn`.
+
+   <img src="docs/images/quickrun-scene-tree.png" alt="The Main scene tree in Godot" width="307">
+3. **Generate the terrain** in the main scene using the `Main` node. Click *Generate Terrain*.
+
+   <img src="docs/images/quickrun-terrain.png" alt="Terrain generator buttons in the inspector" width="400">
+4. **Generate the wind field** using the `WindFieldSolver` node. Click *Generate Wind Field*.
+
+   <img src="docs/images/quickrun-wind.png" alt="Generate Wind Field button" width="420">
+5. **Generate the trees** using the `TreePlacer` node. Under the *Genetic Algorithm* tab, make sure *Use Evolved Trees* is toggled on, or you will just generate the default biome trees. Then click *Evolve Trees*, and after that click *Generate Trees*.
+
+   <img src="docs/images/quickrun-genetic-algorithm.png" alt="Genetic Algorithm settings with Use Evolved Trees on" width="400">
+
+   <img src="docs/images/quickrun-treeplacer.png" alt="Tree placer buttons" width="400">
+
 ## Work flow
 
-1. **Select basis trees.** Randomly generate trees and select templates based on visual characteristics.
-2. **Generate terrain.** Adjust the terrain parameters to achieve the desired visual appearance.
-3. **Generate wind field.** Run the wind field generator across the terrain.
-4. **Evolve and generate trees.** Run the genetic algorithm using local wind conditions, then generate the resulting tree meshes.
-5. **Export.** Select individual trees and export them as STL files.
+The Quick Run above is the shortest path. This is the same pipeline with the settings and files involved at each step.
+
+1. **Pick your basis trees**
+   - Open `Scenes/tree.tscn`, the single tree preview. Change the driving parameters, or use *Shuffle Parameters* and *Randomize Seed* to explore, and watch the preview.
+   - When you like one, click *Export Tree*. It saves the parameters, the L-system word and the mesh into `Trees/Exported`.
+   - Assign them in the `TreePlacer` node under Templates By Biome (plains, mountain and swamp, plus a default for any other biome). Keep them small, since the genetic algorithm grows them.
+2. **Generate the terrain**
+   - On the `Main` node, adjust the biome, mountain, erosion, island and color settings, then click *Generate Terrain*. *Random Seed* gives a new layout.
+   - The biome map is saved to `Resources/BiomeMapData.tres` automatically after generating. *Save Biome Map* does it by hand, *Save Mesh* saves the baked terrain mesh and *Clear Terrain* starts over.
+3. **Generate the wind field**
+   - On the `WindFieldSolver` node, adjust the noise frequencies and strengths and the terrain effects (deflection, ridge acceleration and valley channeling).
+   - Click *Generate Wind Field*. It saves to `Resources/WindFieldData.tres`. The `VisualizeWind` node can show it as a heatmap with arrows so you can check it looks right.
+4. **Set up the TreePlacer**
+   - Make sure the biome map, wind field and density texture are assigned (the density texture's red channel is the chance of a tree). Set the tree count and placement seed.
+   - Under *Genetic Algorithm*, set the population size, generations, elite count, tournament size and mutation settings. The presentation used 25, 5, 1, 4, 0.22 and 0.1.
+   - The mesh resolution overrides are handy for fast tests, since a larger voxel size generates much faster.
+5. **Evolve the trees**
+   - Click *Evolve Trees*. It picks the tree spots (using the density texture, avoiding deserts, ocean and beaches, and keeping trees apart), turns each tree to face the local wind, and runs the genetic algorithm for each one.
+   - The result is saved to `Trees/EvolvedTrees.tres` with no meshing yet. If logging is on, each run also writes CSV files to `GA_Logs` for plotting.
+6. **Generate the trees**
+   - With *Use Evolved Trees* on, *Generate Trees* builds meshes from the evolved trees at the same spots. Meshes are built in parallel and saved in `Trees/Meshes`, with the collection in `Trees/TreeCollection.tres`.
+   - With it off, or if nothing has been evolved yet, it picks fresh spots and generates the default biome trees with no genetic algorithm.
+7. **Spawn and review**
+   - *Spawn Trees* places the saved trees in the scene. It also happens automatically when the scene opens. *Clear Trees* removes them.
+   - To try again, change a seed or setting and repeat Evolve Trees and Generate Trees.
+8. **Export for printing**
+   - Open `Scenes/exporter.tscn` and set its tree resource. Set the target height and the printability options, then click *Export STL*.
+   - The STL is saved next to the tree resource unless an output path is set.
 
 ## Project layout
 
@@ -233,6 +272,10 @@ Trees can be exported as STL files and 3D printed. I used a Prusa MINI+.
 | `Trees/` | Evolved parameters, the tree collection, exported basis trees and the generated tree meshes |
 | `Terrain Storage/` | Terrain3D region data for the generated island |
 | `addons/terrain_3d/` | The Terrain3D plugin |
+
+## AI Usage Statement
+
+I used Anthropic's Claude for bug fixing, for cleaning up and reorganizing the project files, and for creating this README from my PowerPoint presentation.
 
 ## References
 
