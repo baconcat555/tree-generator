@@ -10,7 +10,7 @@ GA_Logs/
 
 # Submission build folders
 /tree-generator_submission/
-/tree-generator_webpage/
+/Procedurally_Generated_Trees_Using_Godot_webpage/
 
 # Archives
 *.zip
