@@ -3,3 +3,14 @@
 /android/
 Trees/Meshes/
 GA_Logs/
+
+# OS / Office clutter
+.DS_Store
+~$*
+
+# Submission build folders
+/tree-generator_submission/
+/tree-generator_webpage/
+
+# Archives
+*.zip
